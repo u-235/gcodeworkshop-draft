@@ -387,8 +387,14 @@ void SessionManager::load(QSettings* cfg)
 				break;
 			}
 
-			const QString& type = cfg->value(DOCUMENTINFO_CFG_KEY_TYPE).toString();
+			const QString& type = cfg->value(DOCUMENTINFO_CFG_KEY_TYPE, QString()).toString();
 			DocumentInfo::Ptr info = m_documentManager->createDocumentInfo(type);
+
+			if (!info) {
+				cfg->endGroup();
+				continue;
+			}
+
 			info->load(cfg);
 			item.files.append(info);
 			cfg->endGroup();
