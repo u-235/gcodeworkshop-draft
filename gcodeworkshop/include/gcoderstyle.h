@@ -71,6 +71,10 @@ public:
 	int fontSize;
 	int lineColor;
 	int underlineColor;
+	bool overrideColorStyle;
+	bool overrideSelectionStyle;
+	int selectionColor;
+	int selectionBackgroundColor;
 	HighlightColors hColors;
 
 protected:

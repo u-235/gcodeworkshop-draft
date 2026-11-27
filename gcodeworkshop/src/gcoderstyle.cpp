@@ -33,27 +33,31 @@
 #define CFG_SECTION_GCODESTYLE  "GCoderStyle"
 #define CFG_SECTION_COLOR       "Colors"
 
-#define CFG_KEY_COLOR_LINE          "Line"
-#define CFG_KEY_COLOR_A             "A"
-#define CFG_KEY_COLOR_B             "B"
-#define CFG_KEY_COLOR_BACKGROUND    "Background"
-#define CFG_KEY_COLOR_COMMENT       "Comment"
-#define CFG_KEY_COLOR_DEFAULT       "Default"
-#define CFG_KEY_COLOR_DHT           "DHT"
-#define CFG_KEY_COLOR_FS            "FS"
-#define CFG_KEY_COLOR_G             "G"
-#define CFG_KEY_COLOR_KEYWORD       "Keyword"
-#define CFG_KEY_COLOR_L             "L"
-#define CFG_KEY_COLOR_M             "M"
-#define CFG_KEY_COLOR_MACRO         "Macro"
-#define CFG_KEY_COLOR_N             "N"
-#define CFG_KEY_COLOR_OPERATOR      "Operator"
-#define CFG_KEY_COLOR_PROGNAME      "ProgName"
-#define CFG_KEY_COLOR_R             "R"
-#define CFG_KEY_COLOR_UNDERLINE     "UnderLine"
-#define CFG_KEY_COLOR_Z             "Z"
-#define CFG_KEY_FONT_NAME           "FontName"
-#define CFG_KEY_FONT_SIZE           "FontSize"
+#define CFG_KEY_COLOR_LINE                  "Line"
+#define CFG_KEY_COLOR_A                     "A"
+#define CFG_KEY_COLOR_B                     "B"
+#define CFG_KEY_COLOR_BACKGROUND            "Background"
+#define CFG_KEY_COLOR_COMMENT               "Comment"
+#define CFG_KEY_COLOR_DEFAULT               "Default"
+#define CFG_KEY_COLOR_DHT                   "DHT"
+#define CFG_KEY_COLOR_FS                    "FS"
+#define CFG_KEY_COLOR_G                     "G"
+#define CFG_KEY_COLOR_KEYWORD               "Keyword"
+#define CFG_KEY_COLOR_L                     "L"
+#define CFG_KEY_COLOR_M                     "M"
+#define CFG_KEY_COLOR_MACRO                 "Macro"
+#define CFG_KEY_COLOR_N                     "N"
+#define CFG_KEY_COLOR_OPERATOR              "Operator"
+#define CFG_KEY_COLOR_PROGNAME              "ProgName"
+#define CFG_KEY_COLOR_R                     "R"
+#define CFG_KEY_COLOR_SELECTION             "Selection"
+#define CFG_KEY_COLOR_SELECTION_BACKGROUND  "SelectionBackground"
+#define CFG_KEY_COLOR_UNDERLINE             "UnderLine"
+#define CFG_KEY_COLOR_Z                     "Z"
+#define CFG_KEY_USE_COLOR                   "UseColor"
+#define CFG_KEY_USE_SELECTION               "UseSelection"
+#define CFG_KEY_FONT_NAME                   "FontName"
+#define CFG_KEY_FONT_SIZE                   "FontSize"
 
 
 GCoderStyle::GCoderStyle()
@@ -66,6 +70,11 @@ GCoderStyle::GCoderStyle()
 	fontSize =  12;
 	lineColor =  0xFEFFB6;
 	underlineColor =  0x00FF00;
+	overrideColorStyle = true;
+	overrideSelectionStyle = false;
+	selectionColor = 0xFFFFFF;
+	selectionBackgroundColor = 0x308CC6;
+
 	hColors.commentColor = 0xde0020;
 	hColors.gColor = 0x1600ee;
 	hColors.mColor = 0x80007d;
@@ -122,6 +131,10 @@ GCoderStyle& GCoderStyle::operator=(const GCoderStyle& that)
 
 	lineColor = that.lineColor;
 	underlineColor = that.underlineColor;
+	overrideColorStyle = that.overrideColorStyle;
+	overrideSelectionStyle = that.overrideSelectionStyle;
+	selectionColor = that.selectionColor;
+	selectionBackgroundColor = that.selectionBackgroundColor;
 
 	hColors.commentColor = that.hColors.commentColor;
 	hColors.gColor = that.hColors.gColor;
@@ -149,10 +162,14 @@ void GCoderStyle::loadChild(QSettings* cfg)
 	cfg->beginGroup(CFG_SECTION_GCODESTYLE);
 	fontName = cfg->value(CFG_KEY_FONT_NAME, fontName).toString();
 	fontSize = cfg->value(CFG_KEY_FONT_SIZE, fontSize).toInt();
+	overrideColorStyle = cfg->value(CFG_KEY_USE_COLOR, overrideColorStyle).toBool();
+	overrideSelectionStyle = cfg->value(CFG_KEY_USE_SELECTION, overrideSelectionStyle).toBool();
 
 	cfg->beginGroup(CFG_SECTION_COLOR);
 	lineColor = cfg->value(CFG_KEY_COLOR_LINE, lineColor).toInt();
 	underlineColor = cfg->value(CFG_KEY_COLOR_UNDERLINE, underlineColor).toInt();
+	selectionColor = cfg->value(CFG_KEY_COLOR_SELECTION, selectionColor).toInt();
+	selectionBackgroundColor = cfg->value(CFG_KEY_COLOR_SELECTION_BACKGROUND, selectionBackgroundColor).toInt();
 
 	hColors.commentColor = cfg->value(CFG_KEY_COLOR_COMMENT, hColors.commentColor).toInt();
 	hColors.gColor = cfg->value(CFG_KEY_COLOR_G, hColors.gColor).toInt();
@@ -180,10 +197,14 @@ void GCoderStyle::saveChild(QSettings* cfg) const
 	cfg->beginGroup(CFG_SECTION_GCODESTYLE);
 	cfg->setValue(CFG_KEY_FONT_NAME, fontName);
 	cfg->setValue(CFG_KEY_FONT_SIZE, fontSize);
+	cfg->setValue(CFG_KEY_USE_COLOR, overrideColorStyle);
+	cfg->setValue(CFG_KEY_USE_SELECTION, overrideSelectionStyle);
 
 	cfg->beginGroup(CFG_SECTION_COLOR);
 	cfg->setValue(CFG_KEY_COLOR_LINE, lineColor);
 	cfg->setValue(CFG_KEY_COLOR_UNDERLINE, underlineColor);
+	cfg->setValue(CFG_KEY_COLOR_SELECTION, selectionColor);
+	cfg->setValue(CFG_KEY_COLOR_SELECTION_BACKGROUND, selectionBackgroundColor);
 
 	cfg->setValue(CFG_KEY_COLOR_COMMENT, hColors.commentColor);
 	cfg->setValue(CFG_KEY_COLOR_G, hColors.gColor);
