@@ -21,6 +21,7 @@
 #include <typeinfo> // for bad_cast
 
 #include <QApplication>             // for QApplication, qApp
+#include <QBrush>                   // for QBrush
 #include <QByteArray>               // for QByteArray
 #include <QChar>                    // for operator==, QChar
 #include <QColor>                   // for QColor
@@ -44,6 +45,7 @@
 #include <QTextCharFormat>          // for QTextCharFormat, QTextCharFormat::DotLine, QTextCharFormat::NoUnderline
 #include <QTextDocument>            // for QTextDocument, QTextDocument::FindFlags, operator|, QTextDocument::FindB...
 #include <QTextFormat>              // for QTextFormat, QTextFormat::FullWidthSelection
+#include <QTextFrame>               // for QTextFrame
 #include <QTextOption>              // for QTextOption, QTextOption::NoWrap
 #include <QVariant>                 // for QVariant
 #include <QWidget>                  // for QWidget
@@ -230,6 +232,53 @@ QMenu* GCoderDocument::createStandardContextMenu(const QPoint& pos)
 	return textEdit()->createStandardContextMenu(pos);
 }
 
+void GCoderDocument::setTextDocumentStyle(const GCoderStyle& style,
+        const QString& fontName,
+        int fontSize,
+        QTextDocument* document,
+        QWidget* widget)
+{
+	if (document != nullptr) {
+		QFont font = QFont(fontName, fontSize, QFont::Normal);
+		document->setDefaultFont(font);
+
+		if (widget == nullptr) {
+			auto ffmt = document->rootFrame()->frameFormat();
+			ffmt.setProperty(QTextFormat::BackgroundBrush, QBrush(QColor(style.hColors.backgroundColor)));
+			document->rootFrame()->setFrameFormat(ffmt);
+			QTextCursor cursor(document);
+			cursor.movePosition(QTextCursor::Start);
+			cursor.movePosition(QTextCursor::End, QTextCursor::KeepAnchor);
+			auto charFormat = cursor.charFormat();
+			charFormat.setForeground(QBrush(QColor(style.hColors.defaultColor)));
+			cursor.setCharFormat(charFormat);
+		}
+	}
+
+	if (widget != nullptr) {
+		QString qss(
+		    "QPlainTextEdit{"
+		    "font-size: %1pt;"
+		    "font-family: %2;"
+		    "}");
+		qss = qss.arg(QString::number(fontSize), fontName);
+
+		if (style.overrideColorStyle) {
+			qss = qss.insert(qss.size() - 1, QString("color: %1;background: %2;").arg(
+			                     QColor(style.hColors.defaultColor).name(),
+			                     QColor(style.hColors.backgroundColor).name()));
+		}
+
+		if (style.overrideSelectionStyle) {
+			qss = qss.insert(qss.size() - 1, QString("selection-color: %1;selection-background-color: %2;").arg(
+			                     QColor(style.selectionColor).name(),
+			                     QColor(style.selectionBackgroundColor).name()));
+		}
+
+		widget->setStyleSheet(qss);
+	}
+}
+
 DocumentInfo::Ptr GCoderDocument::documentInfo() const
 {
 	GCoderInfo* info = new GCoderInfo();
@@ -271,14 +320,7 @@ void GCoderDocument::setDocumentStyle(const DocumentStyle::Ptr& style)
 		return;
 	}
 
-	QPalette pal;
-
-	if (m_codeStyle.hColors.backgroundColor != 0xFFFFFF) {
-		pal.setColor(QPalette::Base, QColor(m_codeStyle.hColors.backgroundColor));
-	}
-
-	pal.setColor(QPalette::Text, QColor(m_codeStyle.hColors.defaultColor));
-	widget()->setPalette(pal);
+	setTextDocumentStyle(m_codeStyle, m_gcoderProperties.fontName, m_gcoderProperties.fontSize, document(), widget());
 	rehighlight();
 	highlightCurrentLine();
 }
@@ -296,8 +338,7 @@ void GCoderDocument::setDocumentProperties(const DocumentProperties::Ptr& proper
 		return;
 	}
 
-	QFont font = QFont(m_gcoderProperties.fontName, m_gcoderProperties.fontSize, QFont::Normal);
-	document()->setDefaultFont(font);
+	setTextDocumentStyle(m_codeStyle, m_gcoderProperties.fontName, m_gcoderProperties.fontSize, document(), widget());
 
 	m_capsLockEventFilter->setCapsLockEnable(m_gcoderProperties.intCapsLock);
 	updateWindowTitle();

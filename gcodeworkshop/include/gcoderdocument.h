@@ -34,6 +34,7 @@ class QPlainTextEdit;
 class QPoint;
 class QPrinter;
 class QTextDocument;
+class QWidget;
 
 #include <document.h>
 #include <documentinfo.h>       // for DocumentInfo, DocumentInfo::Ptr
@@ -66,6 +67,12 @@ public:
 	void setRawData(const QByteArray& data) override;
 
 	QMenu* createStandardContextMenu(const QPoint& pos) override;
+
+	static void setTextDocumentStyle(const GCoderStyle& style,
+	                                 const QString& fontName,
+	                                 int fontSize,
+	                                 QTextDocument* document,
+	                                 QWidget* widget);
 
 	DocumentInfo::Ptr documentInfo() const override;
 	void setDocumentInfo(const DocumentInfo::Ptr& info) override;
