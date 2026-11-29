@@ -490,8 +490,21 @@ void GCoderDocument::paste()
 
 void GCoderDocument::print(QPrinter* printer)
 {
+	// Advanced Printing with QTextDocument
+	// https://gist.github.com/chris-marsh/242b6229c7c8d2ed687833db3087793f
 #ifndef QT_NO_PRINTER
-	document()->print(printer);
+	QTextDocument* doc = document()->clone(this);
+	setTextDocumentStyle(m_gcoderProperties.printerSpecialStyle ? m_printStyle : m_codeStyle,
+	                     m_gcoderProperties.printerSpecialFont ? m_gcoderProperties.printerFontName : m_gcoderProperties.fontName,
+	                     m_gcoderProperties.printerSpecialFont ? m_gcoderProperties.printerFontSize : m_gcoderProperties.fontSize,
+	                     doc,
+	                     nullptr);
+	Highlighter* hl = new Highlighter(doc);
+	hl->setHColors(m_printStyle.hColors, doc->defaultFont());
+	hl->setHighlightMode(m_highlightMode);
+	hl->rehighlight();
+	doc->print(printer);
+	doc->deleteLater();
 #endif
 }
 
