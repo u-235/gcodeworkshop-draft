@@ -76,6 +76,9 @@ public:
 	DocumentProperties::Ptr documentProperties() const override;
 	void setDocumentProperties(const DocumentProperties::Ptr& properties) override;
 
+	DocumentStyle::Ptr printerStyle() const  override;
+	void setPrinterStyle(const DocumentStyle::Ptr& style) override;
+
 	void redo() override;
 	void undo() override;
 	void clearUndoRedoStacks() override;
@@ -141,6 +144,7 @@ protected:
 	int m_highlightMode;
 	int m_preLoadCursorPosition;
 	GCoderStyle m_codeStyle;
+	GCoderStyle m_printStyle;
 	GCoderProperties m_gcoderProperties;
 	CapsLockEventFilter* m_capsLockEventFilter;
 	GCoderEventFilter* m_gCoderEventFilter;

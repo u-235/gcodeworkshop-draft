@@ -83,6 +83,7 @@ GCoderDocument::GCoderDocument() : Document(nullptr),
 	m_highlightMode(MODE_AUTO),
 	m_preLoadCursorPosition(0),
 	m_codeStyle(),
+	m_printStyle(GCoderStyle::monochrome()),
 	m_gcoderProperties(),
 	m_capsLockEventFilter(new CapsLockEventFilter(m_textEdit)),
 	m_gCoderEventFilter(new GCoderEventFilter(m_textEdit, this)),
@@ -312,6 +313,20 @@ void GCoderDocument::setDocumentProperties(const DocumentProperties::Ptr& proper
 		}
 
 		m_highlighter = nullptr;
+	}
+}
+
+DocumentStyle::Ptr GCoderDocument::printerStyle() const
+{
+	return DocumentStyle::Ptr(m_printStyle.clone());
+}
+
+void GCoderDocument::setPrinterStyle(const DocumentStyle::Ptr& style)
+{
+	try {
+		m_printStyle = dynamic_cast<const GCoderStyle&>(*style);
+	}  catch (std::bad_cast& e) {
+		return;
 	}
 }
 

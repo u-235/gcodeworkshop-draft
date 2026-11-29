@@ -233,6 +233,10 @@ public:
 	 */
 	virtual void setDocumentProperties(const DocumentProperties::Ptr& properties) = 0;
 
+	virtual DocumentStyle::Ptr printerStyle() const = 0;
+
+	virtual void setPrinterStyle(const DocumentStyle::Ptr& style) = 0;
+
 	/**
 	 * @brief Guesses the file name from the contents of the document.
 	 *

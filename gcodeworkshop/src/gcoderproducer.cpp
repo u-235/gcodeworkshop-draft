@@ -29,7 +29,7 @@
 #include "gcoderproducer.h"
 
 
-GCoderProducer::GCoderProducer() : DocumentProducer(new GCoderStyle(), new GCoderProperties)
+GCoderProducer::GCoderProducer() : DocumentProducer(new GCoderStyle(), new GCoderStyle(), new GCoderProperties)
 {
 }
 

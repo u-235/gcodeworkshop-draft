@@ -32,7 +32,7 @@ class DocumentInfo;
 class DocumentProducer
 {
 public:
-	DocumentProducer(DocumentStyle* style, DocumentProperties* properties);
+	DocumentProducer(DocumentStyle* style, DocumentStyle* printerStyle, DocumentProperties* properties);
 	virtual ~DocumentProducer();
 
 	virtual QString documentType() const = 0;
@@ -44,6 +44,9 @@ public:
 	virtual DocumentProperties::Ptr documentProperties() const;
 	virtual bool setDocumentProperties(const DocumentProperties::Ptr& properties);
 
+	DocumentStyle::Ptr printerStyle() const;
+	bool setPrinterStyle(const DocumentStyle::Ptr& style);
+
 	virtual void updateDocument(Document* document);
 
 	virtual Document* createDocument() const = 0;
@@ -53,6 +56,7 @@ public:
 
 protected:
 	DocumentStyle::Ptr m_documentStyle;
+	DocumentStyle::Ptr m_printerStyle;
 	DocumentProperties::Ptr m_documentProperties;
 };
 

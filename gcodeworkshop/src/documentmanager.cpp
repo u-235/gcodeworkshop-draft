@@ -148,7 +148,7 @@ DocumentStyle::Ptr DocumentManager::documentStyle(const QString& type) const
 void DocumentManager::setDocumentStyle(const DocumentStyle::Ptr& style)
 {
 	if (!style) {
-		qWarning() << "DocumentManager::setDocumentProperties() : The style is nullptr." ;
+		qWarning() << "DocumentManager::setDocumentStyle() : The style is nullptr." ;
 		return;
 	}
 
@@ -191,6 +191,36 @@ void DocumentManager::setDocumentProperties(const DocumentProperties::Ptr& prope
 	}
 
 	producer->setDocumentProperties(property);
+}
+
+DocumentStyle::Ptr DocumentManager::printerStyle(const QString& type) const
+{
+	DocumentProducer* producer = documentProducer(type);
+
+	if (!producer) {
+		qWarning() << "DocumentManager::printerStyle() : The" << type << "type is not registered." ;
+		return DocumentStyle::Ptr(new DocumentStyle());
+	}
+
+	return producer->documentStyle();
+}
+
+void DocumentManager::setPrinterStyle(const DocumentStyle::Ptr& style)
+{
+	if (!style) {
+		qWarning() << "DocumentManager::setPrinterStyle() : The style is nullptr." ;
+		return;
+	}
+
+	const QString& type = style->documentType();
+	DocumentProducer* producer = documentProducer(type);
+
+	if (!producer) {
+		qWarning() << "DocumentManager::setPrinterStyle() : The" << type << "type is not registered." ;
+		return;
+	}
+
+	producer->setPrinterStyle(style);
 }
 
 void DocumentManager::updateDocuments(const QString& type)

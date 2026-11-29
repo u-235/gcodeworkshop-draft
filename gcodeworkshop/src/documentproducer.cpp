@@ -28,8 +28,9 @@
 #include "documentstyle.h"      // for DocumentStyle, DocumentStyle::Ptr
 
 
-DocumentProducer::DocumentProducer(DocumentStyle* style, DocumentProperties* properties) :
+DocumentProducer::DocumentProducer(DocumentStyle* style, DocumentStyle* printerStyle, DocumentProperties* properties) :
 	m_documentStyle(style),
+	m_printerStyle(printerStyle),
 	m_documentProperties(properties)
 {
 }
@@ -82,8 +83,31 @@ bool DocumentProducer::setDocumentProperties(const DocumentProperties::Ptr& prop
 	return true;
 }
 
+DocumentStyle::Ptr DocumentProducer::printerStyle() const
+{
+	return m_printerStyle;
+}
+
+bool DocumentProducer::setPrinterStyle(const DocumentStyle::Ptr& style)
+{
+	if (!style) {
+		qWarning() << "DocumentProducer::setPrinterStyle() : The \"style\" object stores a null pointer.";
+		return false;
+	}
+
+	if (style->documentType() != documentType()) {
+		qWarning() << "DocumentProducer::setPrinterStyle() : The object \"style\" has the inappropriate type" <<
+		           style->documentType();
+		return false;
+	}
+
+	m_printerStyle = style;
+	return true;
+}
+
 void DocumentProducer::updateDocument(Document* document)
 {
 	document->setDocumentProperties(documentProperties());
 	document->setDocumentStyle(documentStyle());
+	document->setPrinterStyle(printerStyle());
 }

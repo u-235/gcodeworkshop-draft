@@ -114,6 +114,11 @@ public:
 	 */
 	void setDocumentProperties(const DocumentProperties::Ptr& property);
 
+
+	DocumentStyle::Ptr printerStyle(const QString& type) const;
+
+	void setPrinterStyle(const DocumentStyle::Ptr& style);
+
 	/**
 	 * @brief Applies the new \c documentStyle and \c DocumentProperties to documents of the specified type.
 	 *
