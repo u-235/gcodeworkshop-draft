@@ -114,6 +114,26 @@ DocumentStyle& GCoderStyle::operator=(const DocumentStyle& that)
 	return DocumentStyle::operator=(that);
 }
 
+bool GCoderStyle::operator==(const GCoderStyle& other) const
+{
+	if (lineColor == other.lineColor &&
+	        underlineColor == other.underlineColor &&
+	        overrideColorStyle == other.overrideColorStyle &&
+	        overrideSelectionStyle == other.overrideSelectionStyle &&
+	        selectionColor == other.selectionColor &&
+	        selectionBackgroundColor == other.selectionBackgroundColor &&
+	        hColors == other.hColors) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool GCoderStyle::operator!=(const GCoderStyle& other) const
+{
+	return !operator==(other);
+}
+
 GCoderStyle& GCoderStyle::operator=(const GCoderStyle& that)
 {
 	DocumentStyle::operator=(that);
@@ -125,23 +145,7 @@ GCoderStyle& GCoderStyle::operator=(const GCoderStyle& that)
 	selectionColor = that.selectionColor;
 	selectionBackgroundColor = that.selectionBackgroundColor;
 
-	hColors.commentColor = that.hColors.commentColor;
-	hColors.gColor = that.hColors.gColor;
-	hColors.mColor = that.hColors.mColor;
-	hColors.nColor = that.hColors.nColor;
-	hColors.lColor = that.hColors.lColor;
-	hColors.fsColor = that.hColors.fsColor;
-	hColors.dhtColor = that.hColors.dhtColor;
-	hColors.rColor = that.hColors.rColor;
-	hColors.macroColor = that.hColors.macroColor;
-	hColors.keyWordColor = that.hColors.keyWordColor;
-	hColors.progNameColor = that.hColors.progNameColor;
-	hColors.operatorColor = that.hColors.operatorColor;
-	hColors.zColor = that.hColors.zColor;
-	hColors.aColor = that.hColors.aColor;
-	hColors.bColor = that.hColors.bColor;
-	hColors.defaultColor = that.hColors.defaultColor;
-	hColors.backgroundColor = that.hColors.backgroundColor;
+	hColors = that.hColors;
 
 	return *this;
 }
@@ -236,4 +240,66 @@ void GCoderStyle::importFromV0(QSettings* cfg)
 	hColors.defaultColor = cfg->value("DefaultColor", hColors.defaultColor).toInt();
 	hColors.backgroundColor = cfg->value("BackgroundColor", hColors.backgroundColor).toInt();
 	cfg->endGroup();
+}
+
+HighlightColors::HighlightColors()
+{
+}
+
+HighlightColors::HighlightColors(const HighlightColors& that)
+{
+	HighlightColors::operator=(that);
+}
+
+HighlightColors& HighlightColors::operator=(const HighlightColors& that)
+{
+	commentColor = that.commentColor;
+	gColor = that.gColor;
+	mColor = that.mColor;
+	nColor = that.nColor;
+	lColor = that.lColor;
+	fsColor = that.fsColor;
+	dhtColor = that.dhtColor;
+	rColor = that.rColor;
+	macroColor = that.macroColor;
+	keyWordColor = that.keyWordColor;
+	progNameColor = that.progNameColor;
+	operatorColor = that.operatorColor;
+	zColor = that.zColor;
+	aColor = that.aColor;
+	bColor = that.bColor;
+	defaultColor = that.defaultColor;
+	backgroundColor = that.backgroundColor;
+	return *this;
+}
+
+bool HighlightColors::operator==(const HighlightColors& other) const
+{
+	if (
+	    commentColor == other.commentColor &&
+	    gColor == other.gColor &&
+	    mColor == other.mColor &&
+	    nColor == other.nColor &&
+	    lColor == other.lColor &&
+	    fsColor == other.fsColor &&
+	    dhtColor == other.dhtColor &&
+	    rColor == other.rColor &&
+	    macroColor == other.macroColor &&
+	    keyWordColor == other.keyWordColor &&
+	    progNameColor == other.progNameColor &&
+	    operatorColor == other.operatorColor &&
+	    zColor == other.zColor &&
+	    aColor == other.aColor &&
+	    bColor == other.bColor &&
+	    defaultColor == other.defaultColor &&
+	    backgroundColor == other.backgroundColor) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool HighlightColors::operator!=(const HighlightColors& other) const
+{
+	return !HighlightColors::operator==(other);
 }

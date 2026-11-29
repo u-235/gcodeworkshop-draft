@@ -31,6 +31,13 @@ class QSettings;
 class HighlightColors
 {
 public:
+	HighlightColors();
+	HighlightColors(const HighlightColors& that);
+
+	HighlightColors& operator=(const HighlightColors& that);
+	bool operator==(const HighlightColors& other) const;
+	bool operator!=(const HighlightColors& other) const;
+
 	int commentColor;
 	int gColor;
 	int mColor;
@@ -63,6 +70,8 @@ public:
 
 	DocumentStyle& operator=(const DocumentStyle& that) override;
 	virtual GCoderStyle& operator=(const GCoderStyle& that);
+	bool operator==(const GCoderStyle& other) const;
+	bool operator!=(const GCoderStyle& other) const;
 
 	// Import from old settings
 	void importFromV0(QSettings* cfg);
