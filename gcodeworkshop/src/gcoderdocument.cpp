@@ -77,17 +77,24 @@
 #include "highlightmode.h"          // for MODE_LINUXCNC, MODE_AUTO, MODE_SINUMERIK_840, MODE_FANUC, MODE_HEIDENHAIN
 #include "inlinecalc.h"
 
-GCoderDocument::GCoderDocument() : Document(nullptr)
+GCoderDocument::GCoderDocument() : Document(nullptr),
+	m_textEdit(new QPlainTextEdit()),
+	m_highlighter(nullptr),
+	m_highlightMode(MODE_AUTO),
+	m_preLoadCursorPosition(0),
+	m_codeStyle(),
+	m_gcoderProperties(),
+	m_capsLockEventFilter(new CapsLockEventFilter(m_textEdit)),
+	m_gCoderEventFilter(new GCoderEventFilter(m_textEdit, this)),
+	m_extraSelections(),
+	m_findTextExtraSelections(),
+	m_selection(),
+	m_blockExtraSelections(),
+	m_inLineCalc(new InLineCalc(m_textEdit))
 {
-	m_highlighter = nullptr;
-	m_highlightMode = MODE_AUTO;
-	m_preLoadCursorPosition = 0;
-
-	m_textEdit = new QPlainTextEdit();
 	setWidget(m_textEdit);
 	m_textEdit->setWordWrapMode(QTextOption::NoWrap);
 
-	m_inLineCalc = new InLineCalc(m_textEdit);
 	connect(m_inLineCalc, &InLineCalc::complete, this, &GCoderDocument::inLineCalcComplete);
 
 	m_textEdit->setWindowIcon(QIcon(":/images/ncfile.png"));
@@ -99,10 +106,8 @@ GCoderDocument::GCoderDocument() : Document(nullptr)
 	connect(m_textEdit, &QPlainTextEdit::redoAvailable, this, &GCoderDocument::setRedoAvailable);
 	connect(m_textEdit, &QPlainTextEdit::undoAvailable, this, &GCoderDocument::setUndoAvailable);
 
-	m_capsLockEventFilter = new CapsLockEventFilter(m_textEdit);
 	m_capsLockEventFilter->setCapsLockEnable(m_gcoderProperties.intCapsLock);
 	m_textEdit->installEventFilter(m_capsLockEventFilter);
-	m_gCoderEventFilter = new GCoderEventFilter(m_textEdit, this);
 	m_textEdit->installEventFilter(m_gCoderEventFilter);
 	m_textEdit->viewport()->installEventFilter(m_gCoderEventFilter);
 	connect(m_gCoderEventFilter, &GCoderEventFilter::requestInLineCalc, this, &GCoderDocument::showInLineCalc);
