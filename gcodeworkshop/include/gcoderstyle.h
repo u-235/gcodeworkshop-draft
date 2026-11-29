@@ -64,6 +64,10 @@ public:
 	GCoderStyle();
 	GCoderStyle(const GCoderStyle& that);
 
+	static GCoderStyle classic();
+	static GCoderStyle monochrome();
+	static GCoderStyle sea();
+
 	virtual QString documentType() const override;
 
 	DocumentStyle* clone() const override;

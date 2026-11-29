@@ -91,6 +91,72 @@ GCoderStyle::GCoderStyle(const GCoderStyle& that) : DocumentStyle()
 	GCoderStyle::operator=(that);
 }
 
+GCoderStyle GCoderStyle::classic()
+{
+	GCoderStyle style;
+	return style;
+}
+
+GCoderStyle GCoderStyle::monochrome()
+{
+	GCoderStyle style;
+	style.overrideColorStyle = true;
+	style.overrideSelectionStyle = true;
+	style.hColors.defaultColor = 0x000000;
+	style.hColors.backgroundColor = 0xFFFFFF;
+	style.selectionColor = 0xFFFFFF;
+	style.selectionBackgroundColor = 0x000000;
+	style.lineColor =  0xE0E0E0;
+	style.underlineColor =  0x101010;
+
+	style.hColors.commentColor = 0x000000;
+	style.hColors.gColor = 0x000000;
+	style.hColors.mColor = 0x000000;
+	style.hColors.nColor = 0x000000;
+	style.hColors.lColor = 0x000000;
+	style.hColors.fsColor = 0x000000;
+	style.hColors.dhtColor = 0x000000;
+	style.hColors.rColor = 0x000000;
+	style.hColors.macroColor = 0x000000;
+	style.hColors.keyWordColor = 0x000000;
+	style.hColors.progNameColor = 0x000000;
+	style.hColors.operatorColor = 0x000000;
+	style.hColors.zColor = 0x000000;
+	style.hColors.aColor = 0x000000;
+	style.hColors.bColor = 0x000000;
+	return style;
+}
+
+GCoderStyle GCoderStyle::sea()
+{
+	GCoderStyle style;
+	style.overrideColorStyle = true;
+	style.overrideSelectionStyle = true;
+	style.hColors.defaultColor = 0xFFFFFF;
+	style.hColors.backgroundColor = 0x1D1972;
+	style.selectionColor = 0x1D1972;
+	style.selectionBackgroundColor = 0xFFFFFF;
+	style.lineColor =  0x3D3846;
+	style.underlineColor =  0x00FF00;
+
+	style.hColors.commentColor = 0x77767B;
+	style.hColors.gColor = 0xED333B;
+	style.hColors.mColor = 0xF5C211;
+	style.hColors.nColor = 0x00FF00;
+	style.hColors.lColor = 0x00FF00;
+	style.hColors.fsColor = 0xE5A50A;
+	style.hColors.dhtColor = 0xF5C211;
+	style.hColors.rColor = 0x00FF00;
+	style.hColors.macroColor = 0xDEDDDA;
+	style.hColors.keyWordColor = 0x00FF00;
+	style.hColors.progNameColor = 0xFFFFFF;
+	style.hColors.operatorColor = 0xFFFFFF;
+	style.hColors.zColor = 0xFFFFFF;
+	style.hColors.aColor = 0xFFFFFF;
+	style.hColors.bColor = 0xFFFFFF;
+	return style;
+}
+
 QString GCoderStyle::documentType() const
 {
 	return GCoder::DOCUMENT_TYPE;
