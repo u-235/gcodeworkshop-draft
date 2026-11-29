@@ -47,6 +47,7 @@ HEADERS += \
     src/gcodereventfilter.h \
     src/gcoderinfo.h \
     src/gcoderproducer.h \
+    src/gcoderstylelist.h \
     src/gui/clipboard/clipboardpanel.h \
     src/gui/filebrowser/filebrowserpanel.h \
     src/gui/filetable/filetablepanel.h \
@@ -90,6 +91,7 @@ SOURCES += \
     src/gcoderproducer.cpp \
     src/gcoderproperties.cpp \
     src/gcoderstyle.cpp \
+    src/gcoderstylelist.cpp \
     src/gcodeworkshop.cpp \
     src/gui/clipboard/clipboardpanel.cpp \
     src/gui/filebrowser/filebrowserpanel.cpp \
