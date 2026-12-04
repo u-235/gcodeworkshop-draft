@@ -23,11 +23,7 @@
 #ifndef GCODEWORKSHOP_H
 #define GCODEWORKSHOP_H
 
-#include <QByteArray>   // for QByteArray
-// Special for the moc_gcodeworkshop.cpp
-#include <QKeySequence> // IWYU pragma: keep
 #include <QObject>      // for slots, Q_OBJECT, signals
-#include <QPointer>     // for QPointer
 #include <QString>      // for QString
 #include <QtGlobal>     // QT_VERSION, QT_VERSION_CHECK
 
@@ -39,31 +35,22 @@
 #endif
 
 class QDir;
-class QFileSystemWatcher;
+class QKeySequence;
 template <class Key, class T> class QMap;
 class QMainWindow;
 class QMdiSubWindow;
 class QMenu;
 class QPoint;
 class QPrinter;
-class QProcess;
 class QSettings;
 
 #include <documentinfo.h>           // for DocumentInfo, DocumentInfo::Ptr
-#include <utils/keysequencemap.h>   // for KeySequenceMap
 
 class Document;
 class DocumentManager;
 class GCoderDocument;
+class GCodeWorkShopPriv;
 class Medium;
-class RecentFiles;
-class SessionManager;
-
-namespace GUI {
-namespace WorkShop {
-class MainWindow;
-} // namespace WorkShop
-} // namespace GUI
 
 
 class GCodeWorkShop : public QObject
@@ -216,8 +203,6 @@ signals:
 	void intCapsLockChanged(bool enable);
 
 private:
-	void readSettings();
-	void writeSettings();
 	int defaultHighlightMode(const QString& filePath);
 	void fireCurrentDirChanged();
 	Document* findDocument(const QString& fileName);
@@ -228,30 +213,8 @@ private:
 	void loadPrinterSettings(QPrinter* printer);
 	void statusBarMessage(const QString& msg, int timeout);
 
-	Medium* mMedium;
-	KeySequenceMap m_shortcuts;
-	QString m_calcBinary;
-	QStringList m_extensions;
-	QString m_saveExtension;
-	QString m_saveDirectory;
-	QString m_lastOpenedPath;
-	bool m_MdiWidgetsMaximized;
-	bool m_defaultReadOnly;
-	bool m_startEmpty;
-	bool m_disableFileChangeMonitor;
-	bool m_findInFilesHighlightEnable;
-
-	QByteArray fileDialogState;
-
-	DocumentManager* m_documentManager;
-	SessionManager* m_sessionManager;
-	RecentFiles* m_recentFiles;
-	GUI::WorkShop::MainWindow* m_mainWindow;
-
-	QProcess* proc;
-	QProcess* sfsProc;
-
-	QPointer<QFileSystemWatcher> fileChangeMonitor;
+	GCodeWorkShopPriv* const d;
+	friend GCodeWorkShopPriv;
 };
 
 #endif // GCODEWORKSHOP_H

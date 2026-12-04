@@ -34,7 +34,8 @@ HEADERS += \
     include/gcodeworkshop.h \
     include/gui/workshop/knownactions.h \
     include/utils/expressionparser.h \
-    include/utils/removezeros.h
+    include/utils/removezeros.h \
+    src/gcodeworkshoppriv.h
 
 
 # Private headers
@@ -93,6 +94,7 @@ SOURCES += \
     src/gcoderstyle.cpp \
     src/gcoderstylelist.cpp \
     src/gcodeworkshop.cpp \
+    src/gcodeworkshoppriv.cpp \
     src/gui/clipboard/clipboardpanel.cpp \
     src/gui/filebrowser/filebrowserpanel.cpp \
     src/gui/filetable/filetablepanel.cpp \

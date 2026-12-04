@@ -23,7 +23,6 @@
 #include <QAbstractPrintDialog> // for QAbstractPrintDialog, QAbstractPrintDialog::PrintSelection
 #include <QAction>              // for QAction
 #include <QApplication>         // for QApplication, qApp
-#include <QByteArray>           // for QByteArray
 #include <QComboBox>            // for QComboBox, QComboBox::AdjustToContents
 #include <QDesktopServices>     // for QDesktopServices
 #include <QDialog>              // for QDialog, QDialog::Accepted
@@ -43,7 +42,6 @@
 #include <QPageLayout>          // for QPageLayout, QPageLayout::Orientation
 #include <QPageSize>            // for QPageSize, QPageSize::A4, QPageSize::PageSizeId
 #include <QPoint>               // for QPoint
-#include <QPointer>             // for QPointer
 #include <QPrintDialog>         // for QPrintDialog
 #include <QPrintPreviewDialog>  // for QPrintPreviewDialog
 #include <QPrinter>             // for QPrinter, QPrinter::HighResolution, QPrinter::NativeFormat, QPrinter::...
@@ -85,6 +83,7 @@
 #include "gcoder.h"                         // for DOCUMENT_TYPE
 #include "gcoderinfo.h"                     // for GCoderInfo
 #include "gcoderproducer.h"                 // for GCoderProducer
+#include "gcodeworkshoppriv.h"
 #include "gui/workshop/defaultkeysequences.h"
 #include "gui/workshop/editactions.h"       // for EditActions
 #include "gui/workshop/fileactions.h"       // for FileActions
@@ -114,83 +113,63 @@ GCodeWorkShop* GCodeWorkShop::instance()
 
 GCodeWorkShop::GCodeWorkShop(Medium* medium)
 	: QObject(nullptr),
-	  mMedium(medium),
-	  m_shortcuts(),
-	  m_calcBinary(),
-	  m_extensions(QStringList{"*.nc", "*.cnc"}),
-	  m_saveExtension(QString("*.nc")),
-	  m_saveDirectory(QDir::homePath()),
-	  m_lastOpenedPath(),
-	  m_MdiWidgetsMaximized(true),
-	  m_defaultReadOnly(false),
-	  m_startEmpty(false),
-	  m_disableFileChangeMonitor(false),
-	  m_findInFilesHighlightEnable(true),
-	  fileDialogState(),
-	  m_documentManager(new DocumentManager(this)),
-	  m_sessionManager(new SessionManager(m_documentManager, this)),
-	  m_recentFiles(new RecentFiles(this)),
-	  m_mainWindow(new GUI::WorkShop::MainWindow(this)),
-	  proc(),
-	  sfsProc(),
-	  fileChangeMonitor()
+	  d(new GCodeWorkShopPriv(medium))
 {
-	connect(m_recentFiles, &RecentFiles::saveRequest, this, &GCodeWorkShop::recentFilesChanged);
+	d->setup(this);
+	connect(d->recentFiles, &RecentFiles::saveRequest, this, &GCodeWorkShop::recentFilesChanged);
 
-	m_shortcuts.insert(GUI::WorkShop::defaultKeySequence());
+	d->shortcuts.insert(GUI::WorkShop::defaultKeySequence());
 	connect(this, &GCodeWorkShop::loadSettings, [this](QSettings * cfg) {
-		m_shortcuts.load(cfg);
-		updateShortcuts(m_shortcuts);
+		d->shortcuts.load(cfg);
+		updateShortcuts(d->shortcuts);
 	});
 	connect(this, &GCodeWorkShop::saveSettings, [this](QSettings * cfg) {
-		m_shortcuts.save(cfg);
+		d->shortcuts.save(cfg);
 	});
 
-	m_documentManager->registerDocumentProducer(new GCoderProducer());
-	connect(m_documentManager, &DocumentManager::closeRequested, this, &GCodeWorkShop::maybeSave,
+	d->documentManager->registerDocumentProducer(new GCoderProducer());
+	connect(d->documentManager, &DocumentManager::closeRequested, this, &GCodeWorkShop::maybeSave,
 	        Qt::ConnectionType::DirectConnection);
-	connect(m_documentManager, &DocumentManager::customContextMenuRequested, this,
+	connect(d->documentManager, &DocumentManager::customContextMenuRequested, this,
 	        &GCodeWorkShop::customContextMenuRequest);
-	connect(m_documentManager, &DocumentManager::fileWatchRequest, this, &GCodeWorkShop::watchFile);
+	connect(d->documentManager, &DocumentManager::fileWatchRequest, this, &GCodeWorkShop::watchFile);
 
-	connect(m_sessionManager, &SessionManager::beforeCurrentSessionChanged, this,
+	connect(d->sessionManager, &SessionManager::beforeCurrentSessionChanged, this,
 	        &GCodeWorkShop::beforeCurrentSessionChanged);
-	connect(m_sessionManager, &SessionManager::currentSessionChanged, this, &GCodeWorkShop::currentSessionChanged);
-	connect(m_sessionManager, &SessionManager::saveRequest, this, &GCodeWorkShop::sessionsChanged);
+	connect(d->sessionManager, &SessionManager::currentSessionChanged, this, &GCodeWorkShop::currentSessionChanged);
+	connect(d->sessionManager, &SessionManager::saveRequest, this, &GCodeWorkShop::sessionsChanged);
 
-	m_documentManager->setMdiArea(m_mainWindow->mdiArea());
-	connect(m_recentFiles, &RecentFiles::fileListChanged, m_mainWindow, &GUI::WorkShop::MainWindow::updateRecentFilesMenu);
-	connect(m_documentManager, &DocumentManager::redoAvailable, m_mainWindow->editActions()->redo(), &QAction::setEnabled);
-	connect(m_documentManager, &DocumentManager::undoAvailable, m_mainWindow->editActions()->undo(), &QAction::setEnabled);
-	connect(m_documentManager, &DocumentManager::activeDocumentChanged, m_mainWindow,
+	d->documentManager->setMdiArea(d->mainWindow->mdiArea());
+	connect(d->recentFiles, &RecentFiles::fileListChanged, d->mainWindow,
+	        &GUI::WorkShop::MainWindow::updateRecentFilesMenu);
+	connect(d->documentManager, &DocumentManager::redoAvailable, d->mainWindow->editActions()->redo(),
+	        &QAction::setEnabled);
+	connect(d->documentManager, &DocumentManager::undoAvailable, d->mainWindow->editActions()->undo(),
+	        &QAction::setEnabled);
+	connect(d->documentManager, &DocumentManager::activeDocumentChanged, d->mainWindow,
 	        &GUI::WorkShop::MainWindow::updateMenus);
-	connect(m_documentManager, &DocumentManager::cursorPositionChanged, m_mainWindow,
+	connect(d->documentManager, &DocumentManager::cursorPositionChanged, d->mainWindow,
 	        &GUI::WorkShop::MainWindow::updateStatusBar);
-	connect(m_documentManager, &DocumentManager::modificationChanged, m_mainWindow,
+	connect(d->documentManager, &DocumentManager::modificationChanged, d->mainWindow,
 	        &GUI::WorkShop::MainWindow::updateMenus);
-	connect(m_documentManager, &DocumentManager::selectionChanged, m_mainWindow, &GUI::WorkShop::MainWindow::updateMenus);
-	connect(m_sessionManager, &SessionManager::sessionListChanged, m_mainWindow,
+	connect(d->documentManager, &DocumentManager::selectionChanged, d->mainWindow, &GUI::WorkShop::MainWindow::updateMenus);
+	connect(d->sessionManager, &SessionManager::sessionListChanged, d->mainWindow,
 	        &GUI::WorkShop::MainWindow::updateSessionMenus);
-	connect(this, &GCodeWorkShop::loadSettings, m_mainWindow, &GUI::WorkShop::MainWindow::loadSettings);
-	connect(this, &GCodeWorkShop::saveSettings, m_mainWindow, &GUI::WorkShop::MainWindow::saveSettings);
-	connect(this, &GCodeWorkShop::updateIcons, m_mainWindow, &GUI::WorkShop::MainWindow::loadIcons);
-	connect(this, &GCodeWorkShop::updateTranslations, m_mainWindow, &GUI::WorkShop::MainWindow::loadTranslations);
+	connect(this, &GCodeWorkShop::loadSettings, d->mainWindow, &GUI::WorkShop::MainWindow::loadSettings);
+	connect(this, &GCodeWorkShop::saveSettings, d->mainWindow, &GUI::WorkShop::MainWindow::saveSettings);
+	connect(this, &GCodeWorkShop::updateIcons, d->mainWindow, &GUI::WorkShop::MainWindow::loadIcons);
+	connect(this, &GCodeWorkShop::updateTranslations, d->mainWindow, &GUI::WorkShop::MainWindow::loadTranslations);
 }
 
 GCodeWorkShop::~GCodeWorkShop()
 {
-	proc = findChild<QProcess*>();
-
-	if (proc) {
-		proc->close();
-		delete (proc);
-	}
+	delete d;
 }
 
 void GCodeWorkShop::launch(const QStringList& args)
 {
+	d->loadSettings(Medium::instance().settings());
 	emit loadSettings(Medium::instance().settings());
-	readSettings();
 
 	bool diff = false;
 
@@ -207,61 +186,65 @@ void GCodeWorkShop::launch(const QStringList& args)
 		}
 	}
 
-	if (!m_startEmpty) {
+	if (!d->startEmpty) {
 		openFilesFromSession();
 	}
 
-	m_mainWindow->fileActions()->openExample()->setEnabled(QDir(EXAMPLES_PATH).exists()
+	d->mainWindow->fileActions()->openExample()->setEnabled(QDir(EXAMPLES_PATH).exists()
 	        || QDir(QApplication::applicationDirPath() + "../" + "examples").exists()
 	        || QDir(QApplication::applicationDirPath() + "../../" + "examples").exists());
 
-	m_mainWindow->updateMenus();
-	m_mainWindow->updateRecentFilesMenu(m_recentFiles->fileList());
-	m_mainWindow->updateSessionMenus(m_sessionManager->sessionList());
-	m_mainWindow->updateStatusBar();
+	d->mainWindow->updateMenus();
+	d->mainWindow->updateRecentFilesMenu(d->recentFiles->fileList());
+	d->mainWindow->updateSessionMenus(d->sessionManager->sessionList());
+	d->mainWindow->updateStatusBar();
 
 	mainWindow()->show();
 }
 
 QMainWindow* GCodeWorkShop::mainWindow()
 {
-	return m_mainWindow;
+	return d->mainWindow;
 }
 
 DocumentManager* GCodeWorkShop::documentManager() const
 {
-	return m_documentManager;
+	return d->documentManager;
 }
 
 QStringList GCodeWorkShop::fileFilter() const
 {
-	return m_extensions;
+	return d->extensions;
 }
 
 void GCodeWorkShop::setFileFilter(const QStringList& extensions)
 {
-	m_extensions = extensions;
-	emit fileFilterChanged(m_extensions);
+	d->extensions = extensions;
+	emit fileFilterChanged(d->extensions);
 }
 
 void GCodeWorkShop::closeCurrentWindow()
 {
-	m_mainWindow->mdiArea()->closeActiveSubWindow();
+	d->mainWindow->mdiArea()->closeActiveSubWindow();
 }
 
 void GCodeWorkShop::closeAllMdiWindows()
 {
-	m_mainWindow->mdiArea()->closeAllSubWindows();
+	d->mainWindow->mdiArea()->closeAllSubWindows();
 }
 
 bool GCodeWorkShop::close()
 {
-	if (!m_mainWindow->maybeSave() || !maybeSaveAll()) {
+	if (!d->mainWindow->maybeSave() || !maybeSaveAll()) {
 		return false;
 	}
 
+	if (!d->startEmpty) {
+		storeFileInfoInSession();
+	}
+
+	d->saveSettings(Medium::instance().settings());
 	emit saveSettings(Medium::instance().settings());
-	writeSettings();
 	closeAllMdiWindows();
 	return true;
 }
@@ -271,7 +254,7 @@ Document* GCodeWorkShop::newFileFromTemplate()
 	Document* doc = 0;
 
 	GUI::NewFileDialog* newFileDlg = new GUI::NewFileDialog(mainWindow());
-	newFileDlg->setNameFilters(m_extensions);
+	newFileDlg->setNameFilters(d->extensions);
 	newFileDlg->loadSettings(Medium::instance().settings());
 	int result = newFileDlg->exec();
 
@@ -325,7 +308,7 @@ void GCodeWorkShop::openDir(const QDir& dir)
 	                               mainWindow(),
 	                               tr("Select one or more files to open"),
 	                               dir.canonicalPath(),
-	                               getFilters(m_extensions), 0);
+	                               getFilters(d->extensions), 0);
 
 	for (const QString& fileName : files) {
 		openFile(fileName);
@@ -359,7 +342,7 @@ void GCodeWorkShop::openFile(const QString& fileName, const QString& mime)
 	bool gcode = true;
 
 	if (mime.isEmpty()) {
-		gcode = m_extensions.contains("*." + info.suffix(), Qt::CaseInsensitive);
+		gcode = d->extensions.contains("*." + info.suffix(), Qt::CaseInsensitive);
 	} else {
 		gcode = mime.contains("gcode");
 	}
@@ -367,7 +350,7 @@ void GCodeWorkShop::openFile(const QString& fileName, const QString& mime)
 	if (gcode) {
 		GCoderInfo* info = new GCoderInfo();
 		info->filePath = fileName;
-		info->readOnly = m_defaultReadOnly;
+		info->readOnly = d->defaultReadOnly;
 		info->highlightMode = defaultHighlightMode(QFileInfo(fileName).absolutePath());
 		loadFile(DocumentInfo::Ptr(info), true);
 	} else {
@@ -388,12 +371,12 @@ bool GCodeWorkShop::saveDocument(Document* doc, bool forceSaveAs)
 		QString extText = tr("CNC programs files %1 (%1);;");
 #endif
 
-		QString filters = extText.arg(m_saveExtension);
+		QString filters = extText.arg(d->saveExtension);
 
-		for (const QString& ext : asConst(m_extensions)) {
+		for (const QString& ext : asConst(d->extensions)) {
 			QString saveExt = extText.arg(ext);
 
-			if (ext != m_saveExtension) {
+			if (ext != d->saveExtension) {
 				filters.append(saveExt);
 			}
 		}
@@ -469,7 +452,7 @@ bool GCodeWorkShop::saveAll()
 	bool saved = true;
 	int i = 0;
 
-	const auto dlist = m_documentManager->documentList();
+	const auto dlist = d->documentManager->documentList();
 
 	for (Document* doc : dlist) {
 		if (doc->isModified()) {
@@ -511,7 +494,7 @@ bool GCodeWorkShop::maybeSaveAll()
 {
 	bool saved = true;
 
-	const auto& dlist = m_documentManager->documentList();
+	const auto& dlist = d->documentManager->documentList();
 
 	for (Document* doc : dlist) {
 		if (!maybeSave(doc)) {
@@ -651,7 +634,7 @@ void GCodeWorkShop::copy()
 
 void GCodeWorkShop::findInFl()
 {
-	m_mainWindow->findInFiles();
+	d->mainWindow->findInFiles();
 }
 
 void GCodeWorkShop::selAll()
@@ -666,43 +649,43 @@ void GCodeWorkShop::selAll()
 void GCodeWorkShop::config()
 {
 	AppConfig config;
-	config.editorProperties = *m_documentManager->documentProperties(GCoder::DOCUMENT_TYPE);
-	config.codeStyle = *m_documentManager->documentStyle(GCoder::DOCUMENT_TYPE);
-	config.calcBinary = m_calcBinary;
-	config.extensions = m_extensions;
-	config.saveExtension = m_saveExtension;
-	config.saveDirectory = m_saveDirectory;
-	config.mdiTabbedMode = m_mainWindow->MdiTabbedMode();
-	config.defaultReadOnly = m_defaultReadOnly;
-	config.disableFileChangeMonitor = m_disableFileChangeMonitor;
-	config.startEmpty = m_startEmpty;
+	config.editorProperties = *d->documentManager->documentProperties(GCoder::DOCUMENT_TYPE);
+	config.codeStyle = *d->documentManager->documentStyle(GCoder::DOCUMENT_TYPE);
+	config.calcBinary = d->calcBinary;
+	config.extensions = d->extensions;
+	config.saveExtension = d->saveExtension;
+	config.saveDirectory = d->saveDirectory;
+	config.mdiTabbedMode = d->mainWindow->MdiTabbedMode();
+	config.defaultReadOnly = d->defaultReadOnly;
+	config.disableFileChangeMonitor = d->disableFileChangeMonitor;
+	config.startEmpty = d->startEmpty;
 	config.gcodeConverterOptions = GCode::Converter::defaultOptions();
 	GUI::SetupDialog* setUpDialog = new GUI::SetupDialog(mainWindow(), &config);
 
 	if (setUpDialog->exec() == QDialog::Accepted) {
 		config = setUpDialog->getSettings();
 		QSettings* cfg = Medium::instance().settings();
-		m_documentManager->setDocumentProperties(DocumentProperties::Ptr(new GCoderProperties(
+		d->documentManager->setDocumentProperties(DocumentProperties::Ptr(new GCoderProperties(
 		            config.editorProperties)));
 		config.editorProperties.save(cfg);
 		emit intCapsLockChanged(config.editorProperties.intCapsLock);
-		m_documentManager->setDocumentStyle(DocumentStyle::Ptr(new GCoderStyle(config.codeStyle)));
+		d->documentManager->setDocumentStyle(DocumentStyle::Ptr(new GCoderStyle(config.codeStyle)));
 		config.codeStyle.save(cfg);
-		m_calcBinary = config.calcBinary;
+		d->calcBinary = config.calcBinary;
 		setFileFilter(config.extensions);
-		m_saveExtension = config.saveExtension;
-		m_saveDirectory = config.saveDirectory;
-		m_mainWindow->setMdiTabbedMode(config.mdiTabbedMode);
-		m_defaultReadOnly = config.defaultReadOnly;
-		m_disableFileChangeMonitor = config.disableFileChangeMonitor;
-		m_startEmpty = config.startEmpty;
+		d->saveExtension = config.saveExtension;
+		d->saveDirectory = config.saveDirectory;
+		d->mainWindow->setMdiTabbedMode(config.mdiTabbedMode);
+		d->defaultReadOnly = config.defaultReadOnly;
+		d->disableFileChangeMonitor = config.disableFileChangeMonitor;
+		d->startEmpty = config.startEmpty;
 
-		m_documentManager->updateDocuments(GCoder::DOCUMENT_TYPE);
+		d->documentManager->updateDocuments(GCoder::DOCUMENT_TYPE);
 
-		const auto& dlist = m_documentManager->documentList();
+		const auto& dlist = d->documentManager->documentList();
 
 		for (Document* doc : dlist) {
-			doc->setReadOnly(m_defaultReadOnly);
+			doc->setReadOnly(d->defaultReadOnly);
 		}
 
 		GCode::Converter::setDefaultOptions(config.gcodeConverterOptions);
@@ -714,10 +697,10 @@ void GCodeWorkShop::config()
 void GCodeWorkShop::readOnly()
 {
 	if (activeDocument()) {
-		activeDocument()->setReadOnly(m_mainWindow->editActions()->readOnly()->isChecked());
+		activeDocument()->setReadOnly(d->mainWindow->editActions()->readOnly()->isChecked());
 	}
 
-	m_mainWindow->updateMenus();
+	d->mainWindow->updateMenus();
 }
 
 void GCodeWorkShop::goToLine(const QString& fileName, int line)
@@ -738,38 +721,38 @@ void GCodeWorkShop::goToLine(const QString& fileName, int line)
 
 void GCodeWorkShop::doDiffL()
 {
-	m_mainWindow->doDiffL();
+	d->mainWindow->doDiffL();
 }
 
 void GCodeWorkShop::doDiffR()
 {
-	m_mainWindow->doDiffR();
+	d->mainWindow->doDiffR();
 }
 
 void GCodeWorkShop::diffEditorFile()
 {
-	m_mainWindow->diffEditorFile();
+	d->mainWindow->diffEditorFile();
 }
 
 void GCodeWorkShop::doDiff()
 {
-	m_mainWindow->doDiff();
+	d->mainWindow->doDiff();
 }
 
 void GCodeWorkShop::diffTwoFiles(const QString& filename1, const QString& filename2)
 {
-	m_mainWindow->diffTwoFiles(filename1, filename2);
+	d->mainWindow->diffTwoFiles(filename1, filename2);
 }
 
 void GCodeWorkShop::doCalc()
 {
-	if (!QFile::exists(m_calcBinary)) {
+	if (!QFile::exists(d->calcBinary)) {
 		QMessageBox::information(mainWindow(), tr("Information"),
 		                         tr("Set correct calculator program name in configuration dialog."));
 		return;
 	}
 
-	proc = findChild<QProcess*>("Calc569");
+	QProcess* proc = findChild<QProcess*>("Calc569");
 
 	if (!proc) {
 		proc = new QProcess(this);
@@ -784,7 +767,7 @@ void GCodeWorkShop::doCalc()
 #endif
 
 	if (isNotRun) {
-		proc->start(m_calcBinary, QStringList());
+		proc->start(d->calcBinary, QStringList());
 	}
 }
 
@@ -825,18 +808,18 @@ void GCodeWorkShop::activeWindowChanged(QMdiSubWindow* window)
 	Q_UNUSED(window);
 	Document* doc;
 
-	if (m_documentManager->documentList().count() <= 1) {
-		m_MdiWidgetsMaximized = true;
+	if (d->documentManager->documentList().count() <= 1) {
+		d->MdiWidgetsMaximized = true;
 	}
 
 	doc = activeDocument();
 
 	if (doc) {
-		m_MdiWidgetsMaximized = doc->widget()->parentWidget()->isMaximized();
+		d->MdiWidgetsMaximized = doc->widget()->parentWidget()->isMaximized();
 		statusBarMessage(doc->filePath(), 9000);
 	}
 
-	m_mainWindow->updateCurrentSerialConfig();
+	d->mainWindow->updateCurrentSerialConfig();
 	fireCurrentDirChanged();
 }
 
@@ -877,19 +860,19 @@ void GCodeWorkShop::about()
 
 Document* GCodeWorkShop::createDocument(const QString& type)
 {
-	Document* doc = m_documentManager->createDocument(type, "");
+	Document* doc = d->documentManager->createDocument(type, "");
 
 	if (!doc) {
 		return nullptr;
 	}
 
-	if (m_saveDirectory.isEmpty()) {
+	if (d->saveDirectory.isEmpty()) {
 		doc->setPath(lastOpenedPath());
 	} else {
-		doc->setPath(m_saveDirectory);
+		doc->setPath(d->saveDirectory);
 	}
 
-	if (m_MdiWidgetsMaximized) {
+	if (d->MdiWidgetsMaximized) {
 		doc->widget()->parentWidget()->showMaximized();
 	} else {
 		doc->widget()->parentWidget()->showNormal();
@@ -898,96 +881,9 @@ Document* GCodeWorkShop::createDocument(const QString& type)
 	return doc;
 }
 
-void GCodeWorkShop::readSettings()
-{
-	QSettings& settings = *Medium::instance().settings();
-
-	m_disableFileChangeMonitor = settings.value("DisableFileChangeMonitor",
-	                             false).toBool();
-
-	if (m_disableFileChangeMonitor) {
-		fileChangeMonitor.clear();
-	} else {
-		fileChangeMonitor = new QFileSystemWatcher(this);
-		connect(fileChangeMonitor, &QFileSystemWatcher::fileChanged, this, &GCodeWorkShop::fileChanged);
-	}
-
-	m_lastOpenedPath = settings.value("LastDir",  m_lastOpenedPath).toString();
-	setFileFilter(settings.value("Extensions", m_extensions).toStringList());
-	m_saveExtension = settings.value("DefaultSaveExtension", m_saveExtension).toString();
-	m_saveDirectory = settings.value("DefaultSaveDirectory", m_saveDirectory).toString();
-	m_startEmpty = settings.value("StartEmpty", false).toBool();
-	m_defaultReadOnly = settings.value("ViewerMode", false).toBool();
-
-	fileDialogState = settings.value("FileDialogState", QByteArray()).toByteArray();
-
-#ifdef Q_OS_LINUX
-	m_calcBinary = "kcalc";
-#endif
-
-#ifdef Q_OS_WIN32
-	m_calcBinary = "calc.exe";
-#endif
-
-	m_calcBinary = settings.value("CalcBinary", m_calcBinary).toString();
-
-	m_recentFiles->load(&settings);
-	GCoderProperties::Ptr prop = m_documentManager->documentProperties(GCoder::DOCUMENT_TYPE);
-
-	if (prop) {
-		prop->load(&settings);
-		m_documentManager->setDocumentProperties(prop);
-	}
-
-	GCoderStyle::Ptr style = m_documentManager->documentStyle(GCoder::DOCUMENT_TYPE);
-
-	if (style) {
-		style->load(&settings);
-		m_documentManager->setDocumentStyle(style);
-	}
-
-	settings.beginGroup("GCode");
-	settings.beginGroup("Converter");
-	GCode::Converter::Options gcodeOptions = GCode::Converter::defaultOptions();
-	gcodeOptions.load(&settings);
-	GCode::Converter::setDefaultOptions(gcodeOptions);
-	settings.endGroup();
-	settings.endGroup();
-
-	m_sessionManager->load(&settings);
-}
-
-void GCodeWorkShop::writeSettings()
-{
-	QSettings& settings = *Medium::instance().settings();
-
-	settings.setValue("LastDir", m_lastOpenedPath);
-	settings.setValue("Extensions", m_extensions);
-	settings.setValue("DefaultSaveExtension", m_saveExtension);
-	settings.setValue("DefaultSaveDirectory", m_saveDirectory);
-	settings.setValue("CalcBinary", m_calcBinary);
-	settings.setValue("ViewerMode", m_defaultReadOnly);
-	settings.setValue("StartEmpty", m_startEmpty);
-	settings.setValue("DisableFileChangeMonitor", m_disableFileChangeMonitor);
-	settings.setValue("FileDialogState", fileDialogState);
-
-	//cleanup old settings
-	settings.remove("LastDoc");
-
-	settings.beginGroup("GCode");
-	settings.beginGroup("Converter");
-	GCode::Converter::defaultOptions().save(&settings);
-	settings.endGroup();
-	settings.endGroup();
-
-	if (!m_startEmpty) {
-		storeFileInfoInSession();
-	}
-}
-
 Document* GCodeWorkShop::activeDocument() const
 {
-	return m_documentManager->activeDocument();
+	return d->documentManager->activeDocument();
 }
 
 GCoderDocument* GCodeWorkShop::activeGCoderDocument() const
@@ -1003,17 +899,17 @@ Document* GCodeWorkShop::findDocument(const QString& fileName)
 		canonicalFilePath = fileName;
 	}
 
-	return m_documentManager->findDocumentByFilePath(canonicalFilePath);
+	return d->documentManager->findDocumentByFilePath(canonicalFilePath);
 }
 
 bool GCodeWorkShop::setActiveDocument(Document* doc)
 {
-	return m_documentManager->setActiveDocument(doc);
+	return d->documentManager->setActiveDocument(doc);
 }
 
 bool GCodeWorkShop::setActiveDocument(const QString& fileName)
 {
-	return m_documentManager->setActiveDocument(fileName);
+	return d->documentManager->setActiveDocument(fileName);
 }
 
 QString GCodeWorkShop::currentPath() const
@@ -1029,12 +925,12 @@ QString GCodeWorkShop::currentPath() const
 
 QString GCodeWorkShop::lastOpenedPath() const
 {
-	return m_lastOpenedPath;
+	return d->lastOpenedPath;
 }
 
 void GCodeWorkShop::setLastOpenedPath(const QString& path)
 {
-	m_lastOpenedPath = path;
+	d->lastOpenedPath = path;
 }
 
 void GCodeWorkShop::loadFile(const DocumentInfo::Ptr& info, bool checkAlreadyLoaded)
@@ -1064,8 +960,8 @@ void GCodeWorkShop::loadFile(const DocumentInfo::Ptr& info, bool checkAlreadyLoa
 
 	if (status) {
 		setLastOpenedPath(file.path());
-		m_mainWindow->updateStatusBar();
-		m_recentFiles->add(info->filePath);
+		d->mainWindow->updateStatusBar();
+		d->recentFiles->add(info->filePath);
 		fireCurrentDirChanged();
 	} else {
 		QMessageBox::warning(mainWindow(), tr("GCodeWorkShop"), tr("Cannot read file \"%1\".\n %2")
@@ -1076,7 +972,7 @@ void GCodeWorkShop::loadFile(const DocumentInfo::Ptr& info, bool checkAlreadyLoa
 
 void GCodeWorkShop::recentFilesChanged()
 {
-	m_recentFiles->save(Medium::instance().settings());
+	d->recentFiles->save(Medium::instance().settings());
 }
 
 void GCodeWorkShop::messReceived(const QString& text)
@@ -1098,17 +994,17 @@ void GCodeWorkShop::messReceived(const QString& text)
 
 void GCodeWorkShop::showFindToolBar()
 {
-	m_mainWindow->showFindReplaceToolBar(false);
+	d->mainWindow->showFindReplaceToolBar(false);
 }
 
 void GCodeWorkShop::showReplaceToolBar()
 {
-	m_mainWindow->showFindReplaceToolBar(true);
+	d->mainWindow->showFindReplaceToolBar(true);
 }
 
 void GCodeWorkShop::createSerialToolBar()
 {
-	m_mainWindow->createSerialToolBar();
+	d->mainWindow->createSerialToolBar();
 }
 
 void GCodeWorkShop::attachSerialConfigToDir(const QString& name, bool attach)
@@ -1215,7 +1111,7 @@ void GCodeWorkShop::attachHighlighterToDir(bool attach)
 		}
 
 		if (attach) {
-			file.setFileName(activeDocument()->path() + "/" + m_mainWindow->highlightComboBox()->currentText() + ".cfg");
+			file.setFileName(activeDocument()->path() + "/" + d->mainWindow->highlightComboBox()->currentText() + ".cfg");
 			file.open(QIODevice::ReadWrite);
 			file.close();;
 		}
@@ -1236,11 +1132,11 @@ int GCodeWorkShop::defaultHighlightMode(const QString& filePath)
 
 	if (!list.isEmpty()) {
 		QFileInfo name = list.at(0);
-		int id = m_mainWindow->highlightComboBox()->findText(name.baseName());
+		int id = d->mainWindow->highlightComboBox()->findText(name.baseName());
 
 		if (id >= 0) {
 			//highlightTypeCombo->setCurrentIndex(id);
-			return (m_mainWindow->highlightComboBox()->itemData(id).toInt(&ok));
+			return (d->mainWindow->highlightComboBox()->itemData(id).toInt(&ok));
 		}
 	}
 
@@ -1251,7 +1147,7 @@ void GCodeWorkShop::fireCurrentDirChanged()
 {
 	QString path;
 
-	if (m_mainWindow->isPanelHidden()) { //if((!isVisible()) || panelHidden)
+	if (d->mainWindow->isPanelHidden()) { //if((!isVisible()) || panelHidden)
 		return;
 	}
 
@@ -1276,7 +1172,7 @@ void GCodeWorkShop::fireCurrentDirChanged()
 
 void GCodeWorkShop::sessionsChanged()
 {
-	m_sessionManager->save(Medium::instance().settings());
+	d->sessionManager->save(Medium::instance().settings());
 }
 
 void GCodeWorkShop::beforeCurrentSessionChanged()
@@ -1288,20 +1184,20 @@ void GCodeWorkShop::currentSessionChanged()
 {
 	closeAllMdiWindows();
 	openFilesFromSession();
-	statusBarMessage(tr("Session %1 loaded").arg(m_sessionManager->currentSession()), 5000);
+	statusBarMessage(tr("Session %1 loaded").arg(d->sessionManager->currentSession()), 5000);
 }
 
 void GCodeWorkShop::changeSession(const QString& name)
 {
-	m_sessionManager->setCurrentSession(name);
+	d->sessionManager->setCurrentSession(name);
 }
 
 void GCodeWorkShop::openFilesFromSession()
 {
-	const auto& dilist = m_sessionManager->documentInfoList();
+	const auto& dilist = d->sessionManager->documentInfoList();
 
 	for (const DocumentInfo::Ptr& info : dilist) {
-		m_MdiWidgetsMaximized = false;
+		d->MdiWidgetsMaximized = false;
 		loadFile(info, false);
 	}
 }
@@ -1309,19 +1205,19 @@ void GCodeWorkShop::openFilesFromSession()
 void GCodeWorkShop::storeFileInfoInSession()
 {
 	QList<DocumentInfo::Ptr> infoList;
-	const auto& dlist = m_documentManager->documentList();
+	const auto& dlist = d->documentManager->documentList();
 
 	for (const Document* doc : dlist) {
 		DocumentInfo::Ptr info = doc->documentInfo();
 		infoList.append(info);
 	}
 
-	m_sessionManager->setDocumentInfoList(infoList);
+	d->sessionManager->setDocumentInfoList(infoList);
 }
 
 void GCodeWorkShop::showSessionDialog()
 {
-	GUI::SessionDialog* sesDialog = new GUI::SessionDialog(mainWindow(), m_sessionManager);
+	GUI::SessionDialog* sesDialog = new GUI::SessionDialog(mainWindow(), d->sessionManager);
 	sesDialog->exec();
 	sesDialog->deleteLater();
 }
@@ -1393,11 +1289,11 @@ void GCodeWorkShop::fileChanged(const QString& fileName)
 		modified = doc->isModified();
 		setActiveDocument(doc);
 	} else {
-		fileChangeMonitor->removePath(fileName);
+		d->fileChangeMonitor->removePath(fileName);
 		return;
 	}
 
-	fileChangeMonitor->addPath(fileName);
+	d->fileChangeMonitor->addPath(fileName);
 
 	QMessageBox msgBox;
 	msgBox.setParent(mainWindow(), Qt::Dialog);
@@ -1441,20 +1337,20 @@ void GCodeWorkShop::startSerialPortServer()
 
 void GCodeWorkShop::tileSubWindowsHorizontally()
 {
-	m_mainWindow->mdiArea()->tileSubWindows();
+	d->mainWindow->mdiArea()->tileSubWindows();
 }
 
 void GCodeWorkShop::tileSubWindowsVertycally()
 {
-	if (m_mainWindow->mdiArea()->subWindowList().isEmpty()) {
+	if (d->mainWindow->mdiArea()->subWindowList().isEmpty()) {
 		return;
 	}
 
 	QPoint position(0, 0);
 
-	foreach (QMdiSubWindow* window, m_mainWindow->mdiArea()->subWindowList()) {
-		QRect rect(0, 0, m_mainWindow->mdiArea()->width(),
-		           m_mainWindow->mdiArea()->height() / m_mainWindow->mdiArea()->subWindowList().count());
+	foreach (QMdiSubWindow* window, d->mainWindow->mdiArea()->subWindowList()) {
+		QRect rect(0, 0, d->mainWindow->mdiArea()->width(),
+		           d->mainWindow->mdiArea()->height() / d->mainWindow->mdiArea()->subWindowList().count());
 		window->setGeometry(rect);
 		window->move(position);
 		position.setY(position.y() + window->height());
@@ -1463,17 +1359,17 @@ void GCodeWorkShop::tileSubWindowsVertycally()
 
 void GCodeWorkShop::cascadeSubWindows()
 {
-	m_mainWindow->mdiArea()->cascadeSubWindows();
+	d->mainWindow->mdiArea()->cascadeSubWindows();
 }
 
 void GCodeWorkShop::activateNextSubWindow()
 {
-	m_mainWindow->mdiArea()->activateNextSubWindow();
+	d->mainWindow->mdiArea()->activateNextSubWindow();
 }
 
 void GCodeWorkShop::activatePreviousSubWindow()
 {
-	m_mainWindow->mdiArea()->activatePreviousSubWindow();
+	d->mainWindow->mdiArea()->activatePreviousSubWindow();
 }
 
 void GCodeWorkShop::customContextMenuRequest(Document* doc, const QPoint& pos)
@@ -1498,14 +1394,14 @@ QMenu* GCodeWorkShop::doContextMenuGCoder(GCoderDocument* doc, const QPoint& pos
 {
 	QMenu* menu = doc->createStandardContextMenu(pos);
 	menu->addSeparator();
-	menu->addAction(m_mainWindow->addonsActions()->semiComment());
-	menu->addAction(m_mainWindow->addonsActions()->paraComment());
+	menu->addAction(d->mainWindow->addonsActions()->semiComment());
+	menu->addAction(d->mainWindow->addonsActions()->paraComment());
 	menu->addSeparator();
-	menu->addAction(m_mainWindow->addonsActions()->blockSkipIncrement());
-	menu->addAction(m_mainWindow->addonsActions()->blockSkipDecrement());
-	menu->addAction(m_mainWindow->addonsActions()->blockSkipRemove());
+	menu->addAction(d->mainWindow->addonsActions()->blockSkipIncrement());
+	menu->addAction(d->mainWindow->addonsActions()->blockSkipDecrement());
+	menu->addAction(d->mainWindow->addonsActions()->blockSkipRemove());
 	menu->addSeparator();
-	menu->addAction(m_mainWindow->toolActions()->inLineCalc());
+	menu->addAction(d->mainWindow->toolActions()->inLineCalc());
 	return menu;
 }
 
@@ -1520,16 +1416,16 @@ void GCodeWorkShop::doShowInLineCalc()
 
 void GCodeWorkShop::watchFile(const QString& fileName, bool add)
 {
-	if (fileChangeMonitor) {
-		bool exists = fileChangeMonitor->files().contains(fileName);
+	if (!d->disableFileChangeMonitor) {
+		bool exists = d->fileChangeMonitor->files().contains(fileName);
 
 		if (add) {
 			if (!exists) {
-				fileChangeMonitor->addPath(fileName);
+				d->fileChangeMonitor->addPath(fileName);
 			}
 		} else {
 			if (exists) {
-				fileChangeMonitor->removePath(fileName);
+				d->fileChangeMonitor->removePath(fileName);
 			}
 		}
 	}
