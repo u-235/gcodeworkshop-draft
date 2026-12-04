@@ -594,7 +594,7 @@ void GUI::WorkShop::MainWindow::setMdiTabbedMode(bool tabbed)
 		ui->mdiArea->setViewMode(QMdiArea::SubWindowView);
 
 		// Therefore, if necessary, we restore the maximized window.
-		const auto& wlist = ui->mdiArea->subWindowList();
+		const auto& wlist = ui->mdiArea->subWindowList(QMdiArea::ActivationHistoryOrder);
 
 		if (maximized) {
 			for (auto window : wlist) {
