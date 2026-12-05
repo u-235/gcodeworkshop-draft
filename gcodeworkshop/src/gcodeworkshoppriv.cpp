@@ -51,6 +51,9 @@
 #define CFG_SECTION_GCODER              "GCoder"
 #define CFG_SECTION_GCODER_CONVERTER    "Converter"
 
+#define CFG_KEY_GCODER_STYLE        "Style"
+#define CFG_KEY_GCODER_PRINT_STYLE  "PrintStyle"
+
 #define CFG_KEY_CALC_BINARY                 "CalcBinary"
 #define CFG_KEY_DEFAULT_SAVE_DIRECTORY      "DefaultSaveDirectory"
 #define CFG_KEY_DEFAULT_SAVE_EXTENSION      "DefaultSaveExtension"
@@ -74,6 +77,9 @@ GCodeWorkShopPriv::GCodeWorkShopPriv(Medium* m) :
 	startEmpty(false),
 	disableFileChangeMonitor(false),
 	findInFilesHighlightEnable(true),
+	gcoderStyleName("Classic"),
+	gcoderPrintStyleName("Monochrome"),
+	gcoderStyleList(),
 	documentManager(nullptr),
 	sessionManager(nullptr),
 	recentFiles(nullptr),
@@ -87,6 +93,10 @@ GCodeWorkShopPriv::GCodeWorkShopPriv(Medium* m) :
 #ifdef Q_OS_WIN32
 	calcBinary = "calc.exe";
 #endif
+
+	gcoderStyleList.add("Classic", GCoderStyle::classic(), true);
+	gcoderStyleList.add("Monochrome", GCoderStyle::monochrome(), true);
+	gcoderStyleList.add("Sea", GCoderStyle::sea(), true);
 }
 
 GCodeWorkShopPriv::~GCodeWorkShopPriv()
@@ -118,6 +128,8 @@ void GCodeWorkShopPriv::loadSettings(QSettings* cfg)
 	disableFileChangeMonitor = cfg->value(CFG_KEY_DISABLE_FILE_CHANGE_MONITOR, disableFileChangeMonitor).toBool();
 
 	cfg->beginGroup(CFG_SECTION_GCODER);
+	gcoderStyleName = cfg->value(CFG_KEY_GCODER_STYLE, gcoderStyleName).toString();
+	gcoderPrintStyleName = cfg->value(CFG_KEY_GCODER_PRINT_STYLE, gcoderPrintStyleName).toString();
 	cfg->beginGroup(CFG_SECTION_GCODER_CONVERTER);
 	GCode::Converter::Options gcodeOptions = GCode::Converter::defaultOptions();
 	gcodeOptions.load(cfg);
@@ -132,12 +144,8 @@ void GCodeWorkShopPriv::loadSettings(QSettings* cfg)
 		documentManager->setDocumentProperties(prop);
 	}
 
-	GCoderStyle::Ptr style = documentManager->documentStyle(GCoder::DOCUMENT_TYPE);
-
-	if (style) {
-		style->load(cfg);
-		documentManager->setDocumentStyle(style);
-	}
+	gcoderStyleList.load(cfg);
+	documentManager->setDocumentStyle(DocumentStyle::Ptr(gcoderStyleList.style(gcoderStyleName).clone()));
 
 	recentFiles->load(cfg);
 	sessionManager->load(cfg);
@@ -157,10 +165,14 @@ void GCodeWorkShopPriv::saveSettings(QSettings* cfg) const
 	cfg->setValue(CFG_KEY_DISABLE_FILE_CHANGE_MONITOR, disableFileChangeMonitor);
 
 	cfg->beginGroup(CFG_SECTION_GCODER);
+	cfg->setValue(CFG_KEY_GCODER_STYLE, gcoderStyleName);
+	cfg->setValue(CFG_KEY_GCODER_PRINT_STYLE, gcoderPrintStyleName);
 	cfg->beginGroup(CFG_SECTION_GCODER_CONVERTER);
 	GCode::Converter::defaultOptions().save(cfg);
 	cfg->endGroup();
 	cfg->endGroup();
+
+	gcoderStyleList.save(cfg);
 }
 
 void GCodeWorkShopPriv::loadObsoleteSettings(QSettings* cfg)
@@ -172,6 +184,15 @@ void GCodeWorkShopPriv::loadObsoleteSettings(QSettings* cfg)
 	GCode::Converter::setDefaultOptions(gcodeOptions);
 	cfg->endGroup();
 	cfg->endGroup();
+
+	if (GCoderStyle::hasSettings(cfg)) {
+		GCoderStyle st{};
+		st.load(cfg);
+
+		if (gcoderStyleList.add(GCODER_USER_STYLE, st)) {
+			gcoderStyleName = GCODER_USER_STYLE;
+		}
+	}
 }
 
 void GCodeWorkShopPriv::removeObsoleteSettings(QSettings* cfg) const
@@ -185,4 +206,6 @@ void GCodeWorkShopPriv::removeObsoleteSettings(QSettings* cfg) const
 	cfg->beginGroup("GCode");
 	cfg->remove("");
 	cfg->endGroup();
+
+	GCoderStyle::removeSettings(cfg);
 }

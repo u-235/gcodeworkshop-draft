@@ -36,6 +36,10 @@ class QSettings;
 
 #include <utils/keysequencemap.h>   // for KeySequenceMap
 
+#include "gcoderstylelist.h"
+
+#define GCODER_USER_STYLE   "User style"
+
 class DocumentManager;
 class GCodeWorkShop;
 class Medium;
@@ -74,6 +78,9 @@ public:
 	bool startEmpty;
 	bool disableFileChangeMonitor;
 	bool findInFilesHighlightEnable;
+	QString gcoderStyleName;
+	QString gcoderPrintStyleName;
+	GCoderStyleList gcoderStyleList;
 
 	DocumentManager* documentManager;
 	SessionManager* sessionManager;

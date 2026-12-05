@@ -68,6 +68,9 @@ public:
 	static GCoderStyle monochrome();
 	static GCoderStyle sea();
 
+	static bool hasSettings(QSettings* cfg);
+	static void removeSettings(QSettings* cfg);
+
 	virtual QString documentType() const override;
 
 	DocumentStyle* clone() const override;

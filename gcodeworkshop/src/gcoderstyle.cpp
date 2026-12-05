@@ -22,7 +22,14 @@
 #include <QSettings>        // for QSettings
 #include <QString>          // for QString
 #include <QVariant>         // for QVariant
-#include <QtGlobal>         // for Q_OS_WIN32 // IWYU pragma: keep
+#include <QtGlobal>         // for QT_VERSION, QT_VERSION_CHECK, Q_OS_LINUX
+
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+	#include <QStringList>
+#else
+	#include <QList>
+	using QStringList = QList<QString>;
+#endif
 
 #include <documentstyle.h>  // for DocumentStyle
 #include <gcoderstyle.h>    // IWYU pragma: associated
@@ -155,6 +162,18 @@ GCoderStyle GCoderStyle::sea()
 	style.hColors.aColor = 0xFFFFFF;
 	style.hColors.bColor = 0xFFFFFF;
 	return style;
+}
+
+bool GCoderStyle::hasSettings(QSettings* cfg)
+{
+	return cfg->childGroups().contains(CFG_SECTION_GCODESTYLE);
+}
+
+void GCoderStyle::removeSettings(QSettings* cfg)
+{
+	cfg->beginGroup(CFG_SECTION_GCODESTYLE);
+	cfg->remove("");
+	cfg->endGroup();
 }
 
 QString GCoderStyle::documentType() const

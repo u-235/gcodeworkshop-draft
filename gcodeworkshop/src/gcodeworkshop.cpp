@@ -83,6 +83,7 @@
 #include "gcoder.h"                         // for DOCUMENT_TYPE
 #include "gcoderinfo.h"                     // for GCoderInfo
 #include "gcoderproducer.h"                 // for GCoderProducer
+#include "gcoderstylelist.h"                // for GCoderStyleList
 #include "gcodeworkshoppriv.h"
 #include "gui/workshop/defaultkeysequences.h"
 #include "gui/workshop/editactions.h"       // for EditActions
@@ -650,7 +651,7 @@ void GCodeWorkShop::config()
 {
 	AppConfig config;
 	config.editorProperties = *d->documentManager->documentProperties(GCoder::DOCUMENT_TYPE);
-	config.codeStyle = *d->documentManager->documentStyle(GCoder::DOCUMENT_TYPE);
+	config.codeStyle = d->gcoderStyleList.style(d->gcoderStyleName);
 	config.calcBinary = d->calcBinary;
 	config.extensions = d->extensions;
 	config.saveExtension = d->saveExtension;
@@ -670,6 +671,12 @@ void GCodeWorkShop::config()
 		config.editorProperties.save(cfg);
 		emit intCapsLockChanged(config.editorProperties.intCapsLock);
 		d->documentManager->setDocumentStyle(DocumentStyle::Ptr(new GCoderStyle(config.codeStyle)));
+
+		if (!d->gcoderStyleList.setStyle(d->gcoderStyleName, config.codeStyle)) {
+			d->gcoderStyleName = GCODER_USER_STYLE;
+			d->gcoderStyleList.add(d->gcoderStyleName, config.codeStyle);
+		}
+
 		config.codeStyle.save(cfg);
 		d->calcBinary = config.calcBinary;
 		setFileFilter(config.extensions);
