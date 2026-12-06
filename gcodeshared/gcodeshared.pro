@@ -16,12 +16,14 @@ INCLUDEPATH += include
 
 SOURCES += \
     src/gui/actions/actionkit.cpp \
+    src/gui/inputdialog.cpp \
     src/gui/serialport/serialporttestdialog.cpp \
     src/gui/serialport/serialtransmissiondialog.cpp \
     src/gui/serialport/serialportconfigdialog.cpp
 
 HEADERS += \
     include/gui/actions/actionkit.h \
+    include/gui/inputdialog.h \
     include/gui/serialport/serialporttestdialog.h \
     include/gui/serialport/serialtransmissiondialog.h \
     include/gui/serialport/serialportconfigdialog.h \
@@ -31,6 +33,7 @@ HEADERS += \
     include/version.h
 
 FORMS += \
+    src/gui/inputdialog.ui \
     src/gui/serialport/serialporttestdialog.ui \
     src/gui/serialport/serialtransmissiondialog.ui \
     src/gui/serialport/serialportconfigdialog.ui
