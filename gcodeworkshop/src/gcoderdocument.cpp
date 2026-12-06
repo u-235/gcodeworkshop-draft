@@ -265,9 +265,6 @@ void GCoderDocument::setDocumentStyle(const DocumentStyle::Ptr& style)
 		return;
 	}
 
-	QFont font = QFont(m_codeStyle.fontName, m_codeStyle.fontSize, QFont::Normal);
-	document()->setDefaultFont(font);
-
 	QPalette pal;
 
 	if (m_codeStyle.hColors.backgroundColor != 0xFFFFFF) {
@@ -292,6 +289,9 @@ void GCoderDocument::setDocumentWidgetProperties(const DocumentWidgetProperties:
 	}  catch (std::bad_cast& e) {
 		return;
 	}
+
+	QFont font = QFont(m_widgetProperties.fontName, m_widgetProperties.fontSize, QFont::Normal);
+	document()->setDefaultFont(font);
 
 	m_capsLockEventFilter->setCapsLockEnable(m_widgetProperties.intCapsLock);
 	updateWindowTitle();
@@ -683,7 +683,8 @@ void GCoderDocument::rehighlight()
 {
 	if (m_widgetProperties.syntaxH && m_highlighter) {
 		m_highlighter->setHighlightMode(highlightMode());
-		m_highlighter->setHColors(m_codeStyle.hColors, QFont(m_codeStyle.fontName, m_codeStyle.fontSize, QFont::Normal));
+		m_highlighter->setHColors(m_codeStyle.hColors, QFont(m_widgetProperties.fontName, m_widgetProperties.fontSize,
+		                          QFont::Normal));
 		m_highlighter->rehighlight();
 	}
 }

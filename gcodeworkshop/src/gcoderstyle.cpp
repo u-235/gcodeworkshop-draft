@@ -56,18 +56,10 @@
 #define CFG_KEY_COLOR_Z                     "Z"
 #define CFG_KEY_USE_COLOR                   "UseColor"
 #define CFG_KEY_USE_SELECTION               "UseSelection"
-#define CFG_KEY_FONT_NAME                   "FontName"
-#define CFG_KEY_FONT_SIZE                   "FontSize"
 
 
 GCoderStyle::GCoderStyle()
 {
-#ifdef Q_OS_WIN32
-	fontName = "Courier New";
-#else
-	fontName = "Monospace";
-#endif
-	fontSize =  12;
 	lineColor =  0xFEFFB6;
 	underlineColor =  0x00FF00;
 	overrideColorStyle = true;
@@ -126,9 +118,6 @@ GCoderStyle& GCoderStyle::operator=(const GCoderStyle& that)
 {
 	DocumentStyle::operator=(that);
 
-	fontName = that.fontName;
-	fontSize = that.fontSize;
-
 	lineColor = that.lineColor;
 	underlineColor = that.underlineColor;
 	overrideColorStyle = that.overrideColorStyle;
@@ -160,8 +149,6 @@ GCoderStyle& GCoderStyle::operator=(const GCoderStyle& that)
 void GCoderStyle::loadChild(QSettings* cfg)
 {
 	cfg->beginGroup(CFG_SECTION_GCODESTYLE);
-	fontName = cfg->value(CFG_KEY_FONT_NAME, fontName).toString();
-	fontSize = cfg->value(CFG_KEY_FONT_SIZE, fontSize).toInt();
 	overrideColorStyle = cfg->value(CFG_KEY_USE_COLOR, overrideColorStyle).toBool();
 	overrideSelectionStyle = cfg->value(CFG_KEY_USE_SELECTION, overrideSelectionStyle).toBool();
 
@@ -195,8 +182,6 @@ void GCoderStyle::loadChild(QSettings* cfg)
 void GCoderStyle::saveChild(QSettings* cfg) const
 {
 	cfg->beginGroup(CFG_SECTION_GCODESTYLE);
-	cfg->setValue(CFG_KEY_FONT_NAME, fontName);
-	cfg->setValue(CFG_KEY_FONT_SIZE, fontSize);
 	cfg->setValue(CFG_KEY_USE_COLOR, overrideColorStyle);
 	cfg->setValue(CFG_KEY_USE_SELECTION, overrideSelectionStyle);
 
@@ -229,8 +214,6 @@ void GCoderStyle::saveChild(QSettings* cfg) const
 
 void GCoderStyle::importFromV0(QSettings* cfg)
 {
-	fontName = cfg->value("FontName", fontName).toString();
-	fontSize = cfg->value("FontSize", fontSize).toInt();
 	lineColor = cfg->value("LineColor", lineColor).toInt();
 	underlineColor = cfg->value("UnderlineColor", underlineColor).toInt();
 

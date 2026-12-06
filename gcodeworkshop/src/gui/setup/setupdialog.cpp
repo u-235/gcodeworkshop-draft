@@ -88,8 +88,8 @@ GUI::SetupDialog::SetupDialog(QWidget* parent, const AppConfig* prop, Qt::Window
 	ui->readOnlyModeCheckBox->setChecked(editProp.defaultReadOnly);
 
 	ui->fontLabel->setText(QString(tr("Current font : <b>\"%1\", %2 pt.<\b>")
-	                               .arg(editProp.codeStyle.fontName).arg(editProp.codeStyle.fontSize)));
-	ui->fontLabel->setFont(QFont(editProp.codeStyle.fontName, editProp.codeStyle.fontSize));
+	                               .arg(editProp.editorProperties.fontName).arg(editProp.editorProperties.fontSize)));
+	ui->fontLabel->setFont(QFont(editProp.editorProperties.fontName, editProp.editorProperties.fontSize));
 
 	connect(ui->changeFontButton, &QPushButton::clicked, this, &SetupDialog::changeFont);
 	connect(ui->browseButton, &QPushButton::clicked, this, &SetupDialog::browseButtonClicked);
@@ -312,14 +312,15 @@ GUI::SetupDialog::~SetupDialog()
 void GUI::SetupDialog::changeFont()
 {
 	bool ok;
-	QFont font = QFontDialog::getFont(&ok, QFont(editProp.codeStyle.fontName, editProp.codeStyle.fontSize), this);
+	QFont font = QFontDialog::getFont(&ok, QFont(editProp.editorProperties.fontName, editProp.editorProperties.fontSize),
+	                                  this);
 
 	if (ok) {
-		editProp.codeStyle.fontName = font.family();
-		editProp.codeStyle.fontSize = font.pointSize();
+		editProp.editorProperties.fontName = font.family();
+		editProp.editorProperties.fontSize = font.pointSize();
 		ui->fontLabel->setText(QString(tr("Current font : <b>\"%1\", %2 pt.<\b>")
-		                               .arg(editProp.codeStyle.fontName).arg(editProp.codeStyle.fontSize)));
-		ui->fontLabel->setFont(QFont(editProp.codeStyle.fontName, editProp.codeStyle.fontSize));
+		                               .arg(editProp.editorProperties.fontName).arg(editProp.editorProperties.fontSize)));
+		ui->fontLabel->setFont(QFont(editProp.editorProperties.fontName, editProp.editorProperties.fontSize));
 	}
 }
 
@@ -654,8 +655,8 @@ void GUI::SetupDialog::setDefaultProp()
 	ui->editorToolTipsCheckBox->setChecked(true);
 	ui->readOnlyModeCheckBox->setChecked(false);
 	ui->disableFileChangeMonitorCheckBox->setChecked(false);
-	editProp.codeStyle.fontName = "Courier";
-	editProp.codeStyle.fontSize = 12;
+	editProp.editorProperties.fontName = "Courier";
+	editProp.editorProperties.fontSize = 12;
 
 	editProp.editorProperties.defaultHighlightMode = MODE_AUTO;
 	int id = ui->highlightModeComboBox->findData(editProp.editorProperties.defaultHighlightMode);
@@ -676,8 +677,8 @@ void GUI::SetupDialog::setDefaultProp()
 	ui->calcLineEdit->setText(editProp.calcBinary);
 
 	ui->fontLabel->setText(QString(tr("Current font : <b>\"%1\", %2 pt.<\b>")
-	                               .arg(editProp.codeStyle.fontName).arg(editProp.codeStyle.fontSize)));
-	ui->fontLabel->setFont(QFont(editProp.codeStyle.fontName, editProp.codeStyle.fontSize));
+	                               .arg(editProp.editorProperties.fontName).arg(editProp.editorProperties.fontSize)));
+	ui->fontLabel->setFont(QFont(editProp.editorProperties.fontName, editProp.editorProperties.fontSize));
 
 	ui->lstExtensions->clear();
 	ui->lstExtensions->addItem("*.nc");

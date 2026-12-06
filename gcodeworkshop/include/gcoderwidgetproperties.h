@@ -58,6 +58,8 @@ public:
 	int defaultHighlightMode;
 	bool guessFileNameByProgNum;
 	bool changeDateInComment;
+	QString fontName;
+	int fontSize;
 
 protected:
 	void loadChild(QSettings* cfg) override;

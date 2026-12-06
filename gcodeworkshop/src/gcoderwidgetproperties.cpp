@@ -43,6 +43,8 @@
 #define CFG_KEY_GUESSFILENAMEBYPROGNUM  "GuessFileNameByProgNum"
 #define CFG_KEY_CHANGEDATEINCOMMENT     "ChangeDateInComment"
 #define CFG_KEY_HIGHLIGHTON             "HighlightOn"
+#define CFG_KEY_FONT_NAME               "FontName"
+#define CFG_KEY_FONT_SIZE               "FontSize"
 
 
 GCoderWidgetProperties::GCoderWidgetProperties()
@@ -57,6 +59,12 @@ GCoderWidgetProperties::GCoderWidgetProperties()
 	guessFileNameByProgNum = true;
 	changeDateInComment = false;
 	syntaxH = true;
+#ifdef Q_OS_WIN32
+	fontName = "Courier New";
+#else
+	fontName = "Monospace";
+#endif
+	fontSize =  12;
 }
 
 GCoderWidgetProperties::GCoderWidgetProperties(const GCoderWidgetProperties& that) : DocumentWidgetProperties()
@@ -102,6 +110,9 @@ GCoderWidgetProperties& GCoderWidgetProperties::operator=(const GCoderWidgetProp
 	changeDateInComment = that.changeDateInComment;
 	syntaxH = that.syntaxH;
 
+	fontName = that.fontName;
+	fontSize = that.fontSize;
+
 	return *this;
 }
 
@@ -118,6 +129,8 @@ void GCoderWidgetProperties::loadChild(QSettings* cfg)
 	guessFileNameByProgNum = cfg->value(CFG_KEY_GUESSFILENAMEBYPROGNUM, guessFileNameByProgNum).toBool();
 	changeDateInComment = cfg->value(CFG_KEY_CHANGEDATEINCOMMENT, changeDateInComment).toBool();
 	syntaxH = cfg->value(CFG_KEY_HIGHLIGHTON, syntaxH).toBool();
+	fontName = cfg->value(CFG_KEY_FONT_NAME, fontName).toString();
+	fontSize = cfg->value(CFG_KEY_FONT_SIZE, fontSize).toInt();
 	cfg->endGroup();
 }
 
@@ -134,5 +147,7 @@ void GCoderWidgetProperties::saveChild(QSettings* cfg) const
 	cfg->setValue(CFG_KEY_GUESSFILENAMEBYPROGNUM, guessFileNameByProgNum);
 	cfg->setValue(CFG_KEY_CHANGEDATEINCOMMENT, changeDateInComment);
 	cfg->setValue(CFG_KEY_HIGHLIGHTON, syntaxH);
+	cfg->setValue(CFG_KEY_FONT_NAME, fontName);
+	cfg->setValue(CFG_KEY_FONT_SIZE, fontSize);
 	cfg->endGroup();
 }

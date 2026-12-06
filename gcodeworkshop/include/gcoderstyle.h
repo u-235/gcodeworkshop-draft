@@ -67,8 +67,6 @@ public:
 	// Import from old settings
 	void importFromV0(QSettings* cfg);
 
-	QString fontName;
-	int fontSize;
 	int lineColor;
 	int underlineColor;
 	bool overrideColorStyle;
