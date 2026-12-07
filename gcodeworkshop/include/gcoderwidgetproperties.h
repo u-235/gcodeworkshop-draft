@@ -48,6 +48,9 @@ public:
 	DocumentWidgetProperties& operator=(const DocumentWidgetProperties& that) override;
 	virtual GCoderWidgetProperties& operator=(const GCoderWidgetProperties& that);
 
+	bool operator==(const GCoderWidgetProperties& other) const;
+	bool operator!=(const GCoderWidgetProperties& other) const;
+
 	bool intCapsLock;
 	bool syntaxH;
 	bool underlineChanges;

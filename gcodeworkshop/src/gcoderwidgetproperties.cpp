@@ -132,6 +132,35 @@ GCoderWidgetProperties& GCoderWidgetProperties::operator=(const GCoderWidgetProp
 	return *this;
 }
 
+bool GCoderWidgetProperties::operator==(const GCoderWidgetProperties& other) const
+{
+	if (intCapsLock == other.intCapsLock &&
+	        underlineChanges == other.underlineChanges &&
+	        windowMode == other.windowMode &&
+	        clearUndoHistory == other.clearUndoHistory &&
+	        clearUnderlineHistory == other.clearUnderlineHistory &&
+	        editorToolTips == other.editorToolTips &&
+	        defaultHighlightMode == other.defaultHighlightMode &&
+	        guessFileNameByProgNum == other.guessFileNameByProgNum &&
+	        changeDateInComment == other.changeDateInComment &&
+	        syntaxH == other.syntaxH &&
+	        fontName == other.fontName &&
+	        fontSize == other.fontSize &&
+	        printerSpecialStyle == other.printerSpecialStyle &&
+	        printerSpecialFont == other.printerSpecialFont &&
+	        printerFontName == other.printerFontName &&
+	        printerFontSize == other.printerFontSize) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool GCoderWidgetProperties::operator!=(const GCoderWidgetProperties& other) const
+{
+	return !operator==(other);
+}
+
 void GCoderWidgetProperties::loadChild(QSettings* cfg)
 {
 	cfg->beginGroup(CFG_SECTION);
