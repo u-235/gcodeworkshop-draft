@@ -60,6 +60,10 @@ public:
 	bool changeDateInComment;
 	QString fontName;
 	int fontSize;
+	bool printerSpecialStyle; ///< For printing, use special GCoderStyle.
+	bool printerSpecialFont; ///< For printing, use the #printerFontName and #printerFontSize.
+	QString printerFontName;
+	int printerFontSize;
 
 protected:
 	void loadChild(QSettings* cfg) override;

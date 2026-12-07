@@ -45,6 +45,10 @@
 #define CFG_KEY_HIGHLIGHTON             "HighlightOn"
 #define CFG_KEY_FONT_NAME               "FontName"
 #define CFG_KEY_FONT_SIZE               "FontSize"
+#define CFG_KEY_PRINTER_SPECIAL_STYLE   "PrinterSpecialStyle"
+#define CFG_KEY_PRINTER_SPECIAL_FONT    "PrinterSpecialFont"
+#define CFG_KEY_PRINTER_FONT_NAME       "PrinterFontName"
+#define CFG_KEY_PRINTER_FONT_SIZE       "PrinterFontSize"
 
 
 GCoderWidgetProperties::GCoderWidgetProperties()
@@ -65,6 +69,14 @@ GCoderWidgetProperties::GCoderWidgetProperties()
 	fontName = "Monospace";
 #endif
 	fontSize =  12;
+	printerSpecialStyle = false;
+	printerSpecialFont = false;
+#ifdef Q_OS_WIN32
+	printerFontName = "Courier New";
+#else
+	printerFontName = "Monospace";
+#endif
+	printerFontSize =  12;
 }
 
 GCoderWidgetProperties::GCoderWidgetProperties(const GCoderWidgetProperties& that) : DocumentWidgetProperties()
@@ -112,6 +124,10 @@ GCoderWidgetProperties& GCoderWidgetProperties::operator=(const GCoderWidgetProp
 
 	fontName = that.fontName;
 	fontSize = that.fontSize;
+	printerSpecialStyle = that.printerSpecialStyle;
+	printerSpecialFont = that.printerSpecialFont;
+	printerFontName = that.printerFontName;
+	printerFontSize = that.printerFontSize;
 
 	return *this;
 }
@@ -131,6 +147,10 @@ void GCoderWidgetProperties::loadChild(QSettings* cfg)
 	syntaxH = cfg->value(CFG_KEY_HIGHLIGHTON, syntaxH).toBool();
 	fontName = cfg->value(CFG_KEY_FONT_NAME, fontName).toString();
 	fontSize = cfg->value(CFG_KEY_FONT_SIZE, fontSize).toInt();
+	printerSpecialStyle = cfg->value(CFG_KEY_PRINTER_SPECIAL_STYLE, printerSpecialStyle).toBool();
+	printerSpecialFont = cfg->value(CFG_KEY_PRINTER_SPECIAL_FONT, printerSpecialFont).toBool();
+	printerFontName = cfg->value(CFG_KEY_PRINTER_FONT_NAME, printerFontName).toString();
+	printerFontSize = cfg->value(CFG_KEY_PRINTER_FONT_SIZE, printerFontSize).toInt();
 	cfg->endGroup();
 }
 
@@ -149,5 +169,9 @@ void GCoderWidgetProperties::saveChild(QSettings* cfg) const
 	cfg->setValue(CFG_KEY_HIGHLIGHTON, syntaxH);
 	cfg->setValue(CFG_KEY_FONT_NAME, fontName);
 	cfg->setValue(CFG_KEY_FONT_SIZE, fontSize);
+	cfg->setValue(CFG_KEY_PRINTER_SPECIAL_STYLE, printerSpecialStyle);
+	cfg->setValue(CFG_KEY_PRINTER_SPECIAL_FONT, printerSpecialFont);
+	cfg->setValue(CFG_KEY_PRINTER_FONT_NAME, printerFontName);
+	cfg->setValue(CFG_KEY_PRINTER_FONT_SIZE, printerFontSize);
 	cfg->endGroup();
 }
