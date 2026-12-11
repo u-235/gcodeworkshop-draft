@@ -25,12 +25,12 @@ HEADERS += \
     include/document.h \
     include/documentinfo.h \
     include/documentmanager.h \
+    include/documentproperties.h \
     include/documentstyle.h \
     include/documentproducer.h \
-    include/documentwidgetproperties.h \
     include/gcoderdocument.h \
+    include/gcoderproperties.h \
     include/gcoderstyle.h \
-    include/gcoderwidgetproperties.h \
     include/gcodeworkshop.h \
     include/gui/workshop/knownactions.h \
     include/utils/expressionparser.h \
@@ -81,15 +81,15 @@ SOURCES += \
     src/documentinfo.cpp \
     src/documentmanager.cpp \
     src/documentproducer.cpp \
+    src/documentproperties.cpp \
     src/documentstyle.cpp \
     src/documentwidgetcloseeventfilter.cpp \
-    src/documentwidgetproperties.cpp \
     src/gcoderdocument.cpp \
     src/gcodereventfilter.cpp \
     src/gcoderinfo.cpp \
     src/gcoderproducer.cpp \
+    src/gcoderproperties.cpp \
     src/gcoderstyle.cpp \
-    src/gcoderwidgetproperties.cpp \
     src/gcodeworkshop.cpp \
     src/gui/clipboard/clipboardpanel.cpp \
     src/gui/filebrowser/filebrowserpanel.cpp \

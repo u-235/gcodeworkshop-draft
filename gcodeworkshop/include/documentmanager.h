@@ -30,9 +30,9 @@ class QMdiArea;
 class QMdiSubWindow;
 class QPoint;
 
-#include <documentinfo.h>               // for DocumentInfo, DocumentInfo::Ptr
-#include <documentstyle.h>              // for DocumentStyle, DocumentStyle::Ptr
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties, DocumentWidgetProperties::Ptr
+#include <documentinfo.h>       // for DocumentInfo, DocumentInfo::Ptr
+#include <documentproperties.h> // for DocumentProperties, DocumentProperties::Ptr
+#include <documentstyle.h>      // for DocumentStyle, DocumentStyle::Ptr
 
 class Document;
 class DocumentProducer;
@@ -98,27 +98,27 @@ public:
 	void setDocumentStyle(const DocumentStyle::Ptr& style);
 
 	/**
-	 * @brief  Returns the DocumentWidgetProperties for the specified document type.
+	 * @brief  Returns the DocumentProperties for the specified document type.
 	 *
 	 * @param type Document type.
 	 *
-	 * @return Returns an instance of a descendant of the DocumentWidgetProperties class for the specified
-	 * document type, or an instance of the DocumentWidgetProperties class if an unknown type is specified.
+	 * @return Returns an instance of a descendant of the DocumentProperties class for the specified
+	 * document type, or an instance of the DocumentProperties class if an unknown type is specified.
 	 */
-	DocumentWidgetProperties::Ptr documentWidgetProperties(const QString& type) const;
+	DocumentProperties::Ptr documentProperties(const QString& type) const;
 
 	/**
-	 * @brief Sets the DocumentWidgetProperties for the specified document type.
+	 * @brief Sets the DocumentProperties for the specified document type.
 	 *
-	 * @param property A descendant of the DocumentWidgetProperties class for the specified document type.
+	 * @param property A descendant of the DocumentProperties class for the specified document type.
 	 */
-	void setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& property);
+	void setDocumentProperties(const DocumentProperties::Ptr& property);
 
 	/**
-	 * @brief Applies the new \c documentStyle and \c DocumentWidgetProperties to documents of the specified type.
+	 * @brief Applies the new \c documentStyle and \c DocumentProperties to documents of the specified type.
 	 *
 	 * The method passes to already existing documents the values previously set using setDocumentStyle() and
-	 * setDocumentWidgetProperties() methods.
+	 * setDocumentProperties() methods.
 	 *
 	 * @param type Document type.
 	 */
@@ -139,7 +139,7 @@ public:
 
 	DocumentInfo::Ptr createDocumentInfo(const QString& type);
 	DocumentStyle::Ptr createDocumentStyle(const QString& type);
-	DocumentWidgetProperties::Ptr createDocumentWidgetProperties(const QString& type);
+	DocumentProperties::Ptr createDocumentProperties(const QString& type);
 
 	/**
 	 * @brief Returns the DocumentProducer for the specified document type.

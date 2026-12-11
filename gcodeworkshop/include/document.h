@@ -30,9 +30,9 @@ class QMenu;
 class QPoint;
 class QWidget;
 
-#include <documentinfo.h>               // for DocumentInfo, DocumentInfo::Ptr
-#include <documentstyle.h>              // for DocumentStyle, DocumentStyle::Ptr
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties, DocumentWidgetProperties::Ptr
+#include <documentinfo.h>       // for DocumentInfo, DocumentInfo::Ptr
+#include <documentproperties.h> // for DocumentProperties, DocumentProperties::Ptr
+#include <documentstyle.h>      // for DocumentStyle, DocumentStyle::Ptr
 
 
 /**
@@ -60,8 +60,8 @@ class QWidget;
  * A document can have styles that determine how the widget displays content. For example,
  * for a text document, these are font type, font size, and highlighting colors. Styles
  * are managed by documentStyle() and setDocumentStyle() functions. Widget behavior is
- * controlled by properties, which are managed by documentWidgetProperties() and
- * setDocumentWidgetProperties(). Both the styles and properties of a particular document
+ * controlled by properties, which are managed by documentProperties() and
+ * setDocumentProperties(). Both the styles and properties of a particular document
  * type are independent of the content.  Instead, information about the document is
  * individualized and can be retrieved using documentInfo().
  *
@@ -224,14 +224,14 @@ public:
 	/**
 	 * @brief Returns the document widget properties.
 	 */
-	virtual DocumentWidgetProperties::Ptr documentWidgetProperties() const = 0;
+	virtual DocumentProperties::Ptr documentProperties() const = 0;
 
 	/**
 	 * @brief Sets the document widget properties.
 	 *
 	 * @param properties Document widget properties.
 	 */
-	virtual void setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& properties) = 0;
+	virtual void setDocumentProperties(const DocumentProperties::Ptr& properties) = 0;
 
 	/**
 	 * @brief Guesses the file name from the contents of the document.

@@ -36,11 +36,11 @@ class QPrinter;
 class QTextDocument;
 
 #include <document.h>
-#include <documentinfo.h>              // for DocumentInfo, DocumentInfo::Ptr
-#include <documentstyle.h>             // for DocumentStyle, DocumentStyle::Ptr
-#include <documentwidgetproperties.h>  // for DocumentWidgetProperties, DocumentWidgetProperties::Ptr
+#include <documentinfo.h>       // for DocumentInfo, DocumentInfo::Ptr
+#include <documentproperties.h> // for DocumentProperties, DocumentProperties::Ptr
+#include <documentstyle.h>      // for DocumentStyle, DocumentStyle::Ptr
+#include <gcoderproperties.h>
 #include <gcoderstyle.h>
-#include <gcoderwidgetproperties.h>
 
 class CapsLockEventFilter;
 class GCoderEventFilter;
@@ -73,8 +73,8 @@ public:
 	DocumentStyle::Ptr documentStyle() const override;
 	void setDocumentStyle(const DocumentStyle::Ptr& style) override;
 
-	DocumentWidgetProperties::Ptr documentWidgetProperties() const override;
-	void setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& properties) override;
+	DocumentProperties::Ptr documentProperties() const override;
+	void setDocumentProperties(const DocumentProperties::Ptr& properties) override;
 
 	void redo() override;
 	void undo() override;
@@ -141,7 +141,7 @@ protected:
 	int m_highlightMode;
 	int m_preLoadCursorPosition;
 	GCoderStyle m_codeStyle;
-	GCoderWidgetProperties m_widgetProperties;
+	GCoderProperties m_gcoderProperties;
 	CapsLockEventFilter* m_capsLockEventFilter;
 	GCoderEventFilter* m_gCoderEventFilter;
 	QList<QTextEdit::ExtraSelection> m_extraSelections;

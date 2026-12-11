@@ -19,56 +19,56 @@
 
 #include <QtGlobal> // for Q_UNUSED
 
-#include <documentwidgetproperties.h>  // IWYU pragma: associated
+#include <documentproperties.h> // IWYU pragma: associated
 
 
-DocumentWidgetProperties::DocumentWidgetProperties()
+DocumentProperties::DocumentProperties()
 {
 }
 
-DocumentWidgetProperties::DocumentWidgetProperties(const DocumentWidgetProperties& that)
+DocumentProperties::DocumentProperties(const DocumentProperties& that)
 {
-	DocumentWidgetProperties::operator=(that);
+	DocumentProperties::operator=(that);
 }
 
-DocumentWidgetProperties::~DocumentWidgetProperties()
+DocumentProperties::~DocumentProperties()
 {
 }
 
-QString DocumentWidgetProperties::documentType() const
+QString DocumentProperties::documentType() const
 {
 	return "Document";
 }
 
-DocumentWidgetProperties* DocumentWidgetProperties::clone() const
+DocumentProperties* DocumentProperties::clone() const
 {
-	DocumentWidgetProperties* prop = new DocumentWidgetProperties();
+	DocumentProperties* prop = new DocumentProperties();
 	prop->operator=(*this);
 	return prop;
 }
 
-DocumentWidgetProperties& DocumentWidgetProperties::operator =(const DocumentWidgetProperties& that)
+DocumentProperties& DocumentProperties::operator =(const DocumentProperties& that)
 {
 	Q_UNUSED(that);
 	return *this;
 }
 
-void DocumentWidgetProperties::load(QSettings* cfg)
+void DocumentProperties::load(QSettings* cfg)
 {
 	loadChild(cfg);
 }
 
-void DocumentWidgetProperties::save(QSettings* cfg) const
+void DocumentProperties::save(QSettings* cfg) const
 {
 	saveChild(cfg);
 }
 
-void DocumentWidgetProperties::loadChild(QSettings* cfg)
+void DocumentProperties::loadChild(QSettings* cfg)
 {
 	Q_UNUSED(cfg);
 }
 
-void DocumentWidgetProperties::saveChild(QSettings* cfg) const
+void DocumentProperties::saveChild(QSettings* cfg) const
 {
 	Q_UNUSED(cfg);
 }

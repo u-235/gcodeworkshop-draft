@@ -64,8 +64,8 @@ class QWidget;
 	#include <qt/qoverload.h>
 #endif
 
-#include <gcoderstyle.h>            // for GCoderStyle, HighlightColors
-#include <gcoderwidgetproperties.h> // for GCoderWidgetProperties, SHOW_FILENAME, SHOW_FILEPATH, SHOW_PROGTITLE
+#include <gcoderproperties.h>   // for GCoderProperties, SHOW_FILENAME, SHOW_FILEPATH, SHOW_PROGTITLE
+#include <gcoderstyle.h>        // for GCoderStyle, HighlightColors
 #include <utils/as_const.h>
 
 #include "highlightmode.h"  // for HighlightMode

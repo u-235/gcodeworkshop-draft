@@ -72,11 +72,11 @@
 #include <addons-actions.h>             // for Actions
 #include <document.h>                   // for Document
 #include <documentmanager.h>            // for DocumentManager
+#include <documentproperties.h>         // for DocumentProperties
 #include <documentstyle.h>              // for DocumentStyle
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties
 #include <gcoderdocument.h>             // for GCoderDocument
+#include <gcoderproperties.h>           // for GCoderProperties
 #include <gcoderstyle.h>                // for GCoderStyle, HighlightColors
-#include <gcoderwidgetproperties.h>     // for GCoderWidgetProperties
 #include <kdiff3/kdiff3.h>              // for KDiff3App
 #include <utils/medium.h>               // for Medium
 
@@ -508,7 +508,7 @@ void GUI::WorkShop::MainWindow::findInFiles()
 	if (m_findInFiles == nullptr) {
 		m_findInFiles = new GUI::FindInFilesPanel(ui->splitter);
 		connect(app(), &GCodeWorkShop::intCapsLockChanged, m_findInFiles, &GUI::FindInFilesPanel::setCapsLockEnable);
-		auto prop = dynamic_cast<GCoderWidgetProperties*>(app()->documentManager()->documentWidgetProperties(
+		auto prop = dynamic_cast<GCoderProperties*>(app()->documentManager()->documentProperties(
 		                GCoder::DOCUMENT_TYPE).get());
 
 		if (prop) {
@@ -812,8 +812,8 @@ void GUI::WorkShop::MainWindow::updateCurrentSerialConfig()
 void GUI::WorkShop::MainWindow::showFindReplaceToolBar(bool replace)
 {
 	bool intCapsLock = false;
-	DocumentWidgetProperties* docprop = app()->documentManager()->documentWidgetProperties(GCoder::DOCUMENT_TYPE).get();
-	GCoderWidgetProperties* prop = dynamic_cast<GCoderWidgetProperties*>(docprop);
+	DocumentProperties* docprop = app()->documentManager()->documentProperties(GCoder::DOCUMENT_TYPE).get();
+	GCoderProperties* prop = dynamic_cast<GCoderProperties*>(docprop);
 
 	if (prop) {
 		intCapsLock = prop->intCapsLock;

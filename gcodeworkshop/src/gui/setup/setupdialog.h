@@ -40,8 +40,8 @@ class QAbstractButton;
 class QButtonGroup;
 class QWidget;
 
+#include <gcoderproperties.h>       // for GCoderProperties
 #include <gcoderstyle.h>            // for GCoderStyle
-#include <gcoderwidgetproperties.h> // for GCoderWidgetProperties
 #include <utils/gcode-converter.h>
 
 namespace Ui {
@@ -50,7 +50,7 @@ class SetupDialog;
 
 
 struct AppConfig  {
-	GCoderWidgetProperties editorProperties;
+	GCoderProperties editorProperties;
 	GCoderStyle codeStyle;
 	QString calcBinary;
 	QStringList extensions;

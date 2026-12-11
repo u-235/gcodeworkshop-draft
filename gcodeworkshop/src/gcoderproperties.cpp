@@ -24,14 +24,14 @@
 #include <QString>          // for QString
 #include <QVariant>         // for QVariant
 
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties
-#include <gcoderwidgetproperties.h>     // IWYU pragma: associated
+#include <documentproperties.h> // for DocumentProperties
+#include <gcoderproperties.h>   // IWYU pragma: associated
 
 #include "gcoder.h"         // for DOCUMENT_TYPE
 #include "highlightmode.h"  // for MODE_AUTO
 
 
-#define CFG_SECTION  "GCoderWidgetProperties"
+#define CFG_SECTION  "GCoderProperties"
 
 #define CFG_KEY_INTCAPSLOCK             "InternalCapsLock"
 #define CFG_KEY_UNDERLINECHANGES        "UnderlineChanges"
@@ -51,7 +51,7 @@
 #define CFG_KEY_PRINTER_FONT_SIZE       "PrinterFontSize"
 
 
-GCoderWidgetProperties::GCoderWidgetProperties()
+GCoderProperties::GCoderProperties()
 {
 	intCapsLock = true;
 	underlineChanges = true;
@@ -79,37 +79,37 @@ GCoderWidgetProperties::GCoderWidgetProperties()
 	printerFontSize =  12;
 }
 
-GCoderWidgetProperties::GCoderWidgetProperties(const GCoderWidgetProperties& that) : DocumentWidgetProperties()
+GCoderProperties::GCoderProperties(const GCoderProperties& that) : DocumentProperties()
 {
-	GCoderWidgetProperties::operator=(that);
+	GCoderProperties::operator=(that);
 }
 
-QString GCoderWidgetProperties::documentType() const
+QString GCoderProperties::documentType() const
 {
 	return GCoder::DOCUMENT_TYPE;
 }
 
-DocumentWidgetProperties* GCoderWidgetProperties::clone() const
+DocumentProperties* GCoderProperties::clone() const
 {
-	GCoderWidgetProperties* prop = new GCoderWidgetProperties();
+	GCoderProperties* prop = new GCoderProperties();
 	prop->operator=(*this);
 	return prop;
 }
 
-DocumentWidgetProperties& GCoderWidgetProperties::operator=(const DocumentWidgetProperties& that)
+DocumentProperties& GCoderProperties::operator=(const DocumentProperties& that)
 {
 	try {
-		const GCoderWidgetProperties& style = dynamic_cast<const GCoderWidgetProperties&>(that);
-		return GCoderWidgetProperties::operator=(style);
+		const GCoderProperties& style = dynamic_cast<const GCoderProperties&>(that);
+		return GCoderProperties::operator=(style);
 	}  catch (std::bad_cast& e) {
 	}
 
-	return DocumentWidgetProperties::operator=(that);
+	return DocumentProperties::operator=(that);
 }
 
-GCoderWidgetProperties& GCoderWidgetProperties::operator=(const GCoderWidgetProperties& that)
+GCoderProperties& GCoderProperties::operator=(const GCoderProperties& that)
 {
-	DocumentWidgetProperties::operator=(that);
+	DocumentProperties::operator=(that);
 
 	intCapsLock = that.intCapsLock;
 	underlineChanges = that.underlineChanges;
@@ -132,7 +132,7 @@ GCoderWidgetProperties& GCoderWidgetProperties::operator=(const GCoderWidgetProp
 	return *this;
 }
 
-bool GCoderWidgetProperties::operator==(const GCoderWidgetProperties& other) const
+bool GCoderProperties::operator==(const GCoderProperties& other) const
 {
 	if (intCapsLock == other.intCapsLock &&
 	        underlineChanges == other.underlineChanges &&
@@ -156,13 +156,15 @@ bool GCoderWidgetProperties::operator==(const GCoderWidgetProperties& other) con
 	}
 }
 
-bool GCoderWidgetProperties::operator!=(const GCoderWidgetProperties& other) const
+bool GCoderProperties::operator!=(const GCoderProperties& other) const
 {
 	return !operator==(other);
 }
 
-void GCoderWidgetProperties::loadChild(QSettings* cfg)
+void GCoderProperties::loadChild(QSettings* cfg)
 {
+	loadObsoleteSettings(cfg);
+
 	cfg->beginGroup(CFG_SECTION);
 	intCapsLock = cfg->value(CFG_KEY_INTCAPSLOCK, intCapsLock).toBool();
 	underlineChanges = cfg->value(CFG_KEY_UNDERLINECHANGES, underlineChanges).toBool();
@@ -183,8 +185,10 @@ void GCoderWidgetProperties::loadChild(QSettings* cfg)
 	cfg->endGroup();
 }
 
-void GCoderWidgetProperties::saveChild(QSettings* cfg) const
+void GCoderProperties::saveChild(QSettings* cfg) const
 {
+	removeObsoleteSettings(cfg);
+
 	cfg->beginGroup(CFG_SECTION);
 	cfg->setValue(CFG_KEY_INTCAPSLOCK, intCapsLock);
 	cfg->setValue(CFG_KEY_UNDERLINECHANGES, underlineChanges);
@@ -202,5 +206,34 @@ void GCoderWidgetProperties::saveChild(QSettings* cfg) const
 	cfg->setValue(CFG_KEY_PRINTER_SPECIAL_FONT, printerSpecialFont);
 	cfg->setValue(CFG_KEY_PRINTER_FONT_NAME, printerFontName);
 	cfg->setValue(CFG_KEY_PRINTER_FONT_SIZE, printerFontSize);
+	cfg->endGroup();
+}
+
+void GCoderProperties::loadObsoleteSettings(QSettings* cfg)
+{
+	cfg->beginGroup("GCoderWidgetProperties");
+	cfg->setValue(CFG_KEY_INTCAPSLOCK, intCapsLock);
+	cfg->setValue(CFG_KEY_UNDERLINECHANGES, underlineChanges);
+	cfg->setValue(CFG_KEY_WINDOWMODE, windowMode);
+	cfg->setValue(CFG_KEY_CLEARUNDOREDO, clearUndoHistory);
+	cfg->setValue(CFG_KEY_CLEARUNDERLINE, clearUnderlineHistory);
+	cfg->setValue(CFG_KEY_EDITORTOOLTIPS, editorToolTips);
+	cfg->setValue(CFG_KEY_DEFAULTHIGHLIGHTMODE, defaultHighlightMode);
+	cfg->setValue(CFG_KEY_GUESSFILENAMEBYPROGNUM, guessFileNameByProgNum);
+	cfg->setValue(CFG_KEY_CHANGEDATEINCOMMENT, changeDateInComment);
+	cfg->setValue(CFG_KEY_HIGHLIGHTON, syntaxH);
+	cfg->setValue(CFG_KEY_FONT_NAME, fontName);
+	cfg->setValue(CFG_KEY_FONT_SIZE, fontSize);
+	cfg->setValue(CFG_KEY_PRINTER_SPECIAL_STYLE, printerSpecialStyle);
+	cfg->setValue(CFG_KEY_PRINTER_SPECIAL_FONT, printerSpecialFont);
+	cfg->setValue(CFG_KEY_PRINTER_FONT_NAME, printerFontName);
+	cfg->setValue(CFG_KEY_PRINTER_FONT_SIZE, printerFontSize);
+	cfg->endGroup();
+}
+
+void GCoderProperties::removeObsoleteSettings(QSettings* cfg) const
+{
+	cfg->beginGroup("GCoderWidgetProperties");
+	cfg->remove("");
 	cfg->endGroup();
 }

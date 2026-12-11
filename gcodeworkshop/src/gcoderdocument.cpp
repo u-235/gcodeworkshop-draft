@@ -59,8 +59,8 @@
 
 #include <document.h>
 #include <documentinfo.h>               // for DocumentInfo, DocumentInfo::Ptr
+#include <documentproperties.h>         // for DocumentProperties, DocumentProperties::Ptr
 #include <documentstyle.h>              // for DocumentStyle, DocumentStyle::Ptr
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties, DocumentWidgetProperties::Ptr
 #include <gcoderdocument.h>             // IWYU pragma: associated
 #include <utils/gcode-converter.h>      // for Converter
 #include <utils/guessfilename.h>        // for guessFileNameByComments, guessFileNameByProgNum, FileExt
@@ -71,8 +71,8 @@
 #include "gcoder.h"                 // for DOCUMENT_TYPE
 #include "gcodereventfilter.h"      // for GCoderEventFilter
 #include "gcoderinfo.h"             // for GCoderInfo
+#include "gcoderproperties.h"       // for GCoderProperties, SHOW_FILENAME, SHOW_FILEPATH, SHOW_PROGTITLE
 #include "gcoderstyle.h"            // for GCoderStyle
-#include "gcoderwidgetproperties.h" // for GCoderWidgetProperties, SHOW_FILENAME, SHOW_FILEPATH, SHOW_PROGTITLE
 #include "highlighter.h"            // for Highlighter, autoDetectHighligthMode
 #include "highlightmode.h"          // for MODE_LINUXCNC, MODE_AUTO, MODE_SINUMERIK_840, MODE_FANUC, MODE_HEIDENHAIN
 #include "inlinecalc.h"
@@ -100,7 +100,7 @@ GCoderDocument::GCoderDocument() : Document(nullptr)
 	connect(m_textEdit, &QPlainTextEdit::undoAvailable, this, &GCoderDocument::setUndoAvailable);
 
 	m_capsLockEventFilter = new CapsLockEventFilter(m_textEdit);
-	m_capsLockEventFilter->setCapsLockEnable(m_widgetProperties.intCapsLock);
+	m_capsLockEventFilter->setCapsLockEnable(m_gcoderProperties.intCapsLock);
 	m_textEdit->installEventFilter(m_capsLockEventFilter);
 	m_gCoderEventFilter = new GCoderEventFilter(m_textEdit, this);
 	m_textEdit->installEventFilter(m_gCoderEventFilter);
@@ -121,7 +121,7 @@ QString GCoderDocument::guessFileName() const
 {
 	QString fileName;
 
-	if (m_widgetProperties.guessFileNameByProgNum) {
+	if (m_gcoderProperties.guessFileNameByProgNum) {
 		fileName = Utils::guessFileNameByProgNum(text()).name;
 	} else {
 		fileName = Utils::guessFileNameByComments(text());
@@ -179,17 +179,17 @@ bool GCoderDocument::save()
 	updateBrief();
 	updateWindowTitle();
 
-	if (m_widgetProperties.clearUndoHistory) {
+	if (m_gcoderProperties.clearUndoHistory) {
 		clearUndoRedoStacks();
 	}
 
-	if (m_widgetProperties.clearUnderlineHistory) {
+	if (m_gcoderProperties.clearUnderlineHistory) {
 
 		QTextCursor cursorPos = textCursor();
 		textEdit()->blockSignals(true);
 		selectAll();
 
-		if (m_widgetProperties.underlineChanges) {
+		if (m_gcoderProperties.underlineChanges) {
 			QTextCursor cr = textCursor(); // Clear underline
 			QTextCharFormat format = cr.charFormat();
 			format.setUnderlineStyle(QTextCharFormat::NoUnderline);
@@ -277,26 +277,26 @@ void GCoderDocument::setDocumentStyle(const DocumentStyle::Ptr& style)
 	highlightCurrentLine();
 }
 
-DocumentWidgetProperties::Ptr GCoderDocument::documentWidgetProperties() const
+DocumentProperties::Ptr GCoderDocument::documentProperties() const
 {
-	return DocumentWidgetProperties::Ptr(new GCoderWidgetProperties(m_widgetProperties));
+	return DocumentProperties::Ptr(new GCoderProperties(m_gcoderProperties));
 }
 
-void GCoderDocument::setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& properties)
+void GCoderDocument::setDocumentProperties(const DocumentProperties::Ptr& properties)
 {
 	try {
-		m_widgetProperties = dynamic_cast<const GCoderWidgetProperties&>(*properties);
+		m_gcoderProperties = dynamic_cast<const GCoderProperties&>(*properties);
 	}  catch (std::bad_cast& e) {
 		return;
 	}
 
-	QFont font = QFont(m_widgetProperties.fontName, m_widgetProperties.fontSize, QFont::Normal);
+	QFont font = QFont(m_gcoderProperties.fontName, m_gcoderProperties.fontSize, QFont::Normal);
 	document()->setDefaultFont(font);
 
-	m_capsLockEventFilter->setCapsLockEnable(m_widgetProperties.intCapsLock);
+	m_capsLockEventFilter->setCapsLockEnable(m_gcoderProperties.intCapsLock);
 	updateWindowTitle();
 
-	if (m_widgetProperties.syntaxH) {
+	if (m_gcoderProperties.syntaxH) {
 		if (m_highlighter == nullptr) {
 			m_highlighter = new Highlighter(document());
 			rehighlight();
@@ -417,7 +417,7 @@ void GCoderDocument::cut()
 
 void GCoderDocument::paste()
 {
-	if (m_widgetProperties.underlineChanges) {
+	if (m_gcoderProperties.underlineChanges) {
 		QTextCharFormat format = textEdit()->currentCharFormat();
 		format.setUnderlineStyle(QTextCharFormat::DotLine);
 		format.setUnderlineColor(QColor(m_codeStyle.underlineColor));
@@ -475,7 +475,7 @@ void GCoderDocument::setTextCursor(const QTextCursor& cursor)
 
 void GCoderDocument::changeDateInComment()
 {
-	if (!m_widgetProperties.changeDateInComment) {
+	if (!m_gcoderProperties.changeDateInComment) {
 		return;
 	}
 
@@ -563,20 +563,20 @@ void GCoderDocument::updateWindowTitle()
 {
 	QString title = "";
 
-	if ((m_widgetProperties.windowMode & SHOW_PROGTITLE)) {
+	if ((m_gcoderProperties.windowMode & SHOW_PROGTITLE)) {
 		title = brief();
 	}
 
-	if (!title.isEmpty() && ((m_widgetProperties.windowMode & SHOW_FILEPATH)
-	                         || (m_widgetProperties.windowMode & SHOW_FILENAME))) {
+	if (!title.isEmpty() && ((m_gcoderProperties.windowMode & SHOW_FILEPATH)
+	                         || (m_gcoderProperties.windowMode & SHOW_FILENAME))) {
 		title += " ---> ";
 	}
 
-	if ((m_widgetProperties.windowMode & SHOW_FILEPATH)) {
+	if ((m_gcoderProperties.windowMode & SHOW_FILEPATH)) {
 		title += path() + "/";
 	}
 
-	if ((m_widgetProperties.windowMode & SHOW_FILENAME) || title.isEmpty()) {
+	if ((m_gcoderProperties.windowMode & SHOW_FILENAME) || title.isEmpty()) {
 		title += fileName();
 	}
 
@@ -626,7 +626,7 @@ void GCoderDocument::updateToolTips()
 		return;
 	}
 
-	m_gCoderEventFilter->setToolTipEnable(m_widgetProperties.editorToolTips);
+	m_gCoderEventFilter->setToolTipEnable(m_gcoderProperties.editorToolTips);
 
 	QHash<QString, QString> tips;
 
@@ -681,9 +681,9 @@ int GCoderDocument::highlightMode() const
 
 void GCoderDocument::rehighlight()
 {
-	if (m_widgetProperties.syntaxH && m_highlighter) {
+	if (m_gcoderProperties.syntaxH && m_highlighter) {
 		m_highlighter->setHighlightMode(highlightMode());
-		m_highlighter->setHColors(m_codeStyle.hColors, QFont(m_widgetProperties.fontName, m_widgetProperties.fontSize,
+		m_highlighter->setHColors(m_codeStyle.hColors, QFont(m_gcoderProperties.fontName, m_gcoderProperties.fontSize,
 		                          QFont::Normal));
 		m_highlighter->rehighlight();
 	}
@@ -691,7 +691,7 @@ void GCoderDocument::rehighlight()
 
 void GCoderDocument::detectHighlightMode()
 {
-	if (!m_widgetProperties.syntaxH || !m_highlighter) {
+	if (!m_gcoderProperties.syntaxH || !m_highlighter) {
 		return;
 	}
 
@@ -702,7 +702,7 @@ void GCoderDocument::detectHighlightMode()
 	}
 
 	if (highlightMode() == MODE_AUTO) {
-		setHighlightMode(m_widgetProperties.defaultHighlightMode);
+		setHighlightMode(m_gcoderProperties.defaultHighlightMode);
 	}
 
 	document()->setModified(mod);
@@ -853,7 +853,7 @@ bool GCoderDocument::replaceNext(QString textToFind,
 		QTextCursor cr = textCursor();
 		cr.beginEditBlock();
 
-		if (m_widgetProperties.underlineChanges) {
+		if (m_gcoderProperties.underlineChanges) {
 			QTextCharFormat format = cr.charFormat();
 			format.setUnderlineStyle(QTextCharFormat::DotLine);
 			format.setUnderlineColor(QColor(m_codeStyle.underlineColor));
@@ -1106,7 +1106,7 @@ bool GCoderDocument::findText(const QString& text, bool wholeWords, bool ignoreC
 
 void GCoderDocument::underLine()
 {
-	if (m_widgetProperties.underlineChanges) {
+	if (m_gcoderProperties.underlineChanges) {
 		QTextCursor cr = textCursor();
 		QTextCharFormat format = cr.charFormat();
 		format.setUnderlineStyle(QTextCharFormat::DotLine);

@@ -18,14 +18,14 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef GCODERWIDGETPROPERTIES_H
-#define GCODERWIDGETPROPERTIES_H
+#ifndef GCODERPROPERTIES_H
+#define GCODERPROPERTIES_H
 
 #include <QString>  // for QString
 
 class QSettings;
 
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties
+#include <documentproperties.h> // for DocumentProperties
 
 
 enum WindowModeFlags {
@@ -35,21 +35,21 @@ enum WindowModeFlags {
 };
 
 
-class GCoderWidgetProperties: public DocumentWidgetProperties
+class GCoderProperties: public DocumentProperties
 {
 public:
-	GCoderWidgetProperties();
-	GCoderWidgetProperties(const GCoderWidgetProperties& that);
+	GCoderProperties();
+	GCoderProperties(const GCoderProperties& that);
 
 	virtual QString documentType() const override;
 
-	DocumentWidgetProperties* clone() const override;
+	DocumentProperties* clone() const override;
 
-	DocumentWidgetProperties& operator=(const DocumentWidgetProperties& that) override;
-	virtual GCoderWidgetProperties& operator=(const GCoderWidgetProperties& that);
+	DocumentProperties& operator=(const DocumentProperties& that) override;
+	virtual GCoderProperties& operator=(const GCoderProperties& that);
 
-	bool operator==(const GCoderWidgetProperties& other) const;
-	bool operator!=(const GCoderWidgetProperties& other) const;
+	bool operator==(const GCoderProperties& other) const;
+	bool operator!=(const GCoderProperties& other) const;
 
 	bool intCapsLock;
 	bool syntaxH;
@@ -71,6 +71,8 @@ public:
 protected:
 	void loadChild(QSettings* cfg) override;
 	void saveChild(QSettings* cfg) const override;
+	void loadObsoleteSettings(QSettings* cfg);
+	void removeObsoleteSettings(QSettings* cfg) const;
 };
 
-#endif // GCODERWIDGETPROPERTIES_H
+#endif // GCODERPROPERTIES_H

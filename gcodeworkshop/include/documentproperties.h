@@ -17,8 +17,8 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef DOCUMENTWIDGETPROPERTIES_H
-#define DOCUMENTWIDGETPROPERTIES_H
+#ifndef DOCUMENTPROPERTIES_H
+#define DOCUMENTPROPERTIES_H
 
 #include <memory>   // for shared_ptr
 
@@ -27,20 +27,20 @@
 class QSettings;
 
 
-class DocumentWidgetProperties
+class DocumentProperties
 {
 public:
-	typedef std::shared_ptr<DocumentWidgetProperties> Ptr;
+	typedef std::shared_ptr<DocumentProperties> Ptr;
 
-	DocumentWidgetProperties();
-	DocumentWidgetProperties(const DocumentWidgetProperties& that);
-	virtual ~DocumentWidgetProperties();
+	DocumentProperties();
+	DocumentProperties(const DocumentProperties& that);
+	virtual ~DocumentProperties();
 
 	virtual QString documentType() const;
 
-	virtual DocumentWidgetProperties* clone() const;
+	virtual DocumentProperties* clone() const;
 
-	virtual DocumentWidgetProperties& operator=(const DocumentWidgetProperties& that);
+	virtual DocumentProperties& operator=(const DocumentProperties& that);
 
 	void load(QSettings* cfg);
 	void save(QSettings* cfg) const;
@@ -50,4 +50,4 @@ protected:
 	virtual void saveChild(QSettings* cfg) const;
 };
 
-#endif // DOCUMENTWIDGETPROPERTIES_H
+#endif // DOCUMENTPROPERTIES_H

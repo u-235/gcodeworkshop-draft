@@ -21,15 +21,15 @@
 
 #include <documentproducer.h>       // for DocumentProducer
 #include <gcoderdocument.h>         // for GCoderDocument
+#include <gcoderproperties.h>       // for GCoderProperties
 #include <gcoderstyle.h>            // for GCoderStyle
-#include <gcoderwidgetproperties.h> // for GCoderWidgetProperties
 
 #include "gcoder.h"         // for DOCUMENT_TYPE
 #include "gcoderinfo.h"     // for GCoderInfo
 #include "gcoderproducer.h"
 
 
-GCoderProducer::GCoderProducer() : DocumentProducer(new GCoderStyle(), new GCoderWidgetProperties)
+GCoderProducer::GCoderProducer() : DocumentProducer(new GCoderStyle(), new GCoderProperties)
 {
 }
 
@@ -47,7 +47,7 @@ Document* GCoderProducer::createDocument() const
 {
 	GCoderDocument* gdoc = new GCoderDocument();
 	gdoc->setDocumentStyle(documentStyle());
-	gdoc->setDocumentWidgetProperties(documentWidgetProperties());
+	gdoc->setDocumentProperties(documentProperties());
 	return gdoc;
 }
 
@@ -61,7 +61,7 @@ DocumentStyle* GCoderProducer::createDocumentStyle()
 	return new GCoderStyle();
 }
 
-DocumentWidgetProperties* GCoderProducer::createDocumentWidgetProperties()
+DocumentProperties* GCoderProducer::createDocumentProperties()
 {
-	return new GCoderWidgetProperties();
+	return new GCoderProperties();
 }

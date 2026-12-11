@@ -27,7 +27,7 @@
 class Document;
 class DocumentInfo;
 class DocumentStyle;
-class DocumentWidgetProperties;
+class DocumentProperties;
 
 
 class GCoderProducer : public DocumentProducer
@@ -41,7 +41,7 @@ public:
 	Document* createDocument() const;
 	DocumentInfo* createDocumentInfo();
 	DocumentStyle* createDocumentStyle();
-	DocumentWidgetProperties* createDocumentWidgetProperties();
+	DocumentProperties* createDocumentProperties();
 };
 
 #endif // GCODERPRODUCER_H

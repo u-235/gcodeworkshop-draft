@@ -22,8 +22,8 @@
 
 class QString;
 
-#include <documentstyle.h>              // for DocumentStyle, DocumentStyle::Ptr
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties, DocumentWidgetProperties::Ptr
+#include <documentproperties.h> // for DocumentProperties, DocumentProperties::Ptr
+#include <documentstyle.h>      // for DocumentStyle, DocumentStyle::Ptr
 
 class Document;
 class DocumentInfo;
@@ -32,7 +32,7 @@ class DocumentInfo;
 class DocumentProducer
 {
 public:
-	DocumentProducer(DocumentStyle* style, DocumentWidgetProperties* properties);
+	DocumentProducer(DocumentStyle* style, DocumentProperties* properties);
 	virtual ~DocumentProducer();
 
 	virtual QString documentType() const = 0;
@@ -41,19 +41,19 @@ public:
 	virtual DocumentStyle::Ptr documentStyle() const;
 	virtual bool setDocumentStyle(const DocumentStyle::Ptr& style);
 
-	virtual DocumentWidgetProperties::Ptr documentWidgetProperties() const;
-	virtual bool setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& properties);
+	virtual DocumentProperties::Ptr documentProperties() const;
+	virtual bool setDocumentProperties(const DocumentProperties::Ptr& properties);
 
 	virtual void updateDocument(Document* document);
 
 	virtual Document* createDocument() const = 0;
 	virtual DocumentInfo* createDocumentInfo() = 0;
 	virtual DocumentStyle* createDocumentStyle() = 0;
-	virtual DocumentWidgetProperties* createDocumentWidgetProperties() = 0;
+	virtual DocumentProperties* createDocumentProperties() = 0;
 
 protected:
 	DocumentStyle::Ptr m_documentStyle;
-	DocumentWidgetProperties::Ptr m_documentWidgetProperties;
+	DocumentProperties::Ptr m_documentProperties;
 };
 
 #endif // DOCUMENTPRODUCER_H

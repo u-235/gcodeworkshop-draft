@@ -69,11 +69,11 @@
 #include <document.h>                   // for Document
 #include <documentinfo.h>               // for DocumentInfo::Ptr, DocumentInfo
 #include <documentmanager.h>            // for DocumentManager
+#include <documentproperties.h>         // for DocumentProperties::Ptr, DocumentProperties
 #include <documentstyle.h>              // for DocumentStyle::Ptr, DocumentStyle
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties::Ptr, DocumentWidgetProperties
 #include <gcoderdocument.h>             // for GCoderDocument
+#include <gcoderproperties.h>           // for GCoderProperties
 #include <gcoderstyle.h>                // for GCoderStyle
-#include <gcoderwidgetproperties.h>     // for GCoderWidgetProperties
 #include <gcodeworkshop.h>              // IWYU pragma: associated
 #include <kdiff3/common.h>              // getFilters()
 #include <utils/as_const.h>
@@ -666,7 +666,7 @@ void GCodeWorkShop::selAll()
 void GCodeWorkShop::config()
 {
 	AppConfig config;
-	config.editorProperties = *m_documentManager->documentWidgetProperties(GCoder::DOCUMENT_TYPE);
+	config.editorProperties = *m_documentManager->documentProperties(GCoder::DOCUMENT_TYPE);
 	config.codeStyle = *m_documentManager->documentStyle(GCoder::DOCUMENT_TYPE);
 	config.calcBinary = m_calcBinary;
 	config.extensions = m_extensions;
@@ -682,7 +682,7 @@ void GCodeWorkShop::config()
 	if (setUpDialog->exec() == QDialog::Accepted) {
 		config = setUpDialog->getSettings();
 		QSettings* cfg = Medium::instance().settings();
-		m_documentManager->setDocumentWidgetProperties(DocumentWidgetProperties::Ptr(new GCoderWidgetProperties(
+		m_documentManager->setDocumentProperties(DocumentProperties::Ptr(new GCoderProperties(
 		            config.editorProperties)));
 		config.editorProperties.save(cfg);
 		emit intCapsLockChanged(config.editorProperties.intCapsLock);
@@ -932,11 +932,11 @@ void GCodeWorkShop::readSettings()
 	m_calcBinary = settings.value("CalcBinary", m_calcBinary).toString();
 
 	m_recentFiles->load(&settings);
-	GCoderWidgetProperties::Ptr prop = m_documentManager->documentWidgetProperties(GCoder::DOCUMENT_TYPE);
+	GCoderProperties::Ptr prop = m_documentManager->documentProperties(GCoder::DOCUMENT_TYPE);
 
 	if (prop) {
 		prop->load(&settings);
-		m_documentManager->setDocumentWidgetProperties(prop);
+		m_documentManager->setDocumentProperties(prop);
 	}
 
 	GCoderStyle::Ptr style = m_documentManager->documentStyle(GCoder::DOCUMENT_TYPE);

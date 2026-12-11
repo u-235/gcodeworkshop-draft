@@ -24,13 +24,13 @@
 #include <document.h>           // for Document
 #include <documentproducer.h>   // IWYU pragma: associated
 
-#include "documentstyle.h"              // for DocumentStyle, DocumentStyle::Ptr
-#include "documentwidgetproperties.h"   // for DocumentWidgetProperties, DocumentWidgetProperties::Ptr
+#include "documentproperties.h" // for DocumentProperties, DocumentProperties::Ptr
+#include "documentstyle.h"      // for DocumentStyle, DocumentStyle::Ptr
 
 
-DocumentProducer::DocumentProducer(DocumentStyle* style, DocumentWidgetProperties* properties) :
+DocumentProducer::DocumentProducer(DocumentStyle* style, DocumentProperties* properties) :
 	m_documentStyle(style),
-	m_documentWidgetProperties(properties)
+	m_documentProperties(properties)
 {
 }
 
@@ -60,30 +60,30 @@ bool DocumentProducer::setDocumentStyle(const DocumentStyle::Ptr& style)
 	return true;
 }
 
-DocumentWidgetProperties::Ptr DocumentProducer::documentWidgetProperties() const
+DocumentProperties::Ptr DocumentProducer::documentProperties() const
 {
-	return m_documentWidgetProperties;
+	return m_documentProperties;
 }
 
-bool DocumentProducer::setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& properties)
+bool DocumentProducer::setDocumentProperties(const DocumentProperties::Ptr& properties)
 {
 	if (!properties) {
-		qWarning() << "DocumentProducer::setDocumentWidgetProperties() : The \"properties\" object stores a null pointer.";
+		qWarning() << "DocumentProducer::setDocumentProperties() : The \"properties\" object stores a null pointer.";
 		return false;
 	}
 
 	if (properties->documentType() != documentType()) {
-		qWarning() << "DocumentProducer::setDocumentWidgetProperties() : The object \"properties\" has the inappropriate type"
+		qWarning() << "DocumentProducer::setDocumentProperties() : The object \"properties\" has the inappropriate type"
 		           << properties->documentType();
 		return false;
 	}
 
-	m_documentWidgetProperties = properties;
+	m_documentProperties = properties;
 	return true;
 }
 
 void DocumentProducer::updateDocument(Document* document)
 {
-	document->setDocumentWidgetProperties(documentWidgetProperties());
+	document->setDocumentProperties(documentProperties());
 	document->setDocumentStyle(documentStyle());
 }

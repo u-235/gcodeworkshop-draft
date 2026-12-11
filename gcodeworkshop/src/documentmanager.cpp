@@ -32,8 +32,8 @@
 #include <documentinfo.h>               // for DocumentInfo
 #include <documentmanager.h>            // IWYU pragma: associated
 #include <documentproducer.h>           // for DocumentProducer
+#include <documentproperties.h>         // for DocumentProperties
 #include <documentstyle.h>              // for DocumentStyle
-#include <documentwidgetproperties.h>   // for DocumentWidgetProperties
 
 #include <utils/as_const.h>
 
@@ -148,7 +148,7 @@ DocumentStyle::Ptr DocumentManager::documentStyle(const QString& type) const
 void DocumentManager::setDocumentStyle(const DocumentStyle::Ptr& style)
 {
 	if (!style) {
-		qWarning() << "DocumentManager::setDocumentWidgetProperties() : The style is nullptr." ;
+		qWarning() << "DocumentManager::setDocumentProperties() : The style is nullptr." ;
 		return;
 	}
 
@@ -163,22 +163,22 @@ void DocumentManager::setDocumentStyle(const DocumentStyle::Ptr& style)
 	producer->setDocumentStyle(style);
 }
 
-DocumentWidgetProperties::Ptr DocumentManager::documentWidgetProperties(const QString& type) const
+DocumentProperties::Ptr DocumentManager::documentProperties(const QString& type) const
 {
 	DocumentProducer* producer = documentProducer(type);
 
 	if (!producer) {
-		qWarning() << "DocumentManager::documentWidgetProperties() : The" << type << "type is not registered." ;
-		return DocumentWidgetProperties::Ptr(new DocumentWidgetProperties());
+		qWarning() << "DocumentManager::documentProperties() : The" << type << "type is not registered." ;
+		return DocumentProperties::Ptr(new DocumentProperties());
 	}
 
-	return producer->documentWidgetProperties();
+	return producer->documentProperties();
 }
 
-void DocumentManager::setDocumentWidgetProperties(const DocumentWidgetProperties::Ptr& property)
+void DocumentManager::setDocumentProperties(const DocumentProperties::Ptr& property)
 {
 	if (!property) {
-		qWarning() << "DocumentManager::setDocumentWidgetProperties() : The property is nullptr." ;
+		qWarning() << "DocumentManager::setDocumentProperties() : The property is nullptr." ;
 		return;
 	}
 
@@ -186,11 +186,11 @@ void DocumentManager::setDocumentWidgetProperties(const DocumentWidgetProperties
 	DocumentProducer* producer = documentProducer(type);
 
 	if (!producer) {
-		qWarning() << "DocumentManager::setDocumentWidgetProperties() : The" << type << "type is not registered." ;
+		qWarning() << "DocumentManager::setDocumentProperties() : The" << type << "type is not registered." ;
 		return;
 	}
 
-	producer->setDocumentWidgetProperties(property);
+	producer->setDocumentProperties(property);
 }
 
 void DocumentManager::updateDocuments(const QString& type)
@@ -256,18 +256,18 @@ DocumentStyle::Ptr DocumentManager::createDocumentStyle(const QString& type)
 	return DocumentStyle::Ptr(style);
 }
 
-DocumentWidgetProperties::Ptr DocumentManager::createDocumentWidgetProperties(const QString& type)
+DocumentProperties::Ptr DocumentManager::createDocumentProperties(const QString& type)
 {
 	DocumentProducer* producer = documentProducer(type);
-	DocumentWidgetProperties* properties = nullptr;
+	DocumentProperties* properties = nullptr;
 
 	if (producer) {
-		properties = producer->createDocumentWidgetProperties();
+		properties = producer->createDocumentProperties();
 	} else {
-		qWarning() << "DocumentManager::createDocumentWidgetProperties() : The" << type << "type is not registered." ;
+		qWarning() << "DocumentManager::createDocumentProperties() : The" << type << "type is not registered." ;
 	}
 
-	return DocumentWidgetProperties::Ptr(properties);
+	return DocumentProperties::Ptr(properties);
 }
 
 void DocumentManager::addDocument(Document* document, const QString& id)
