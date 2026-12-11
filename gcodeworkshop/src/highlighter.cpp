@@ -44,7 +44,7 @@
 
 Highlighter::Highlighter(QTextDocument* parent) : QSyntaxHighlighter(parent)
 {
-	m_highlightMode = MODE_AUTO;
+	setHighlightMode(MODE_AUTO);
 }
 
 void Highlighter::setHColors(const HighlightColors hColors, const QFont fnt)
@@ -58,6 +58,7 @@ void Highlighter::setHColors(const HighlightColors hColors, const QFont fnt)
 void Highlighter::setHighlightMode(int mode)
 {
 	m_highlightMode = mode;
+	loadRules();
 }
 
 void Highlighter::loadRules()
